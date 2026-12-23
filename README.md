@@ -51,6 +51,10 @@ Fabian's name, prices and calendar are already in. What is missing is a sentence
 
 A value that is `null` or starts with `TODO` does not appear on the site.
 
+## The TV in the shop window
+
+An Easter egg: the programme changes with the clock in Varna, and the clock on the wall shows the right time. The timetable is `programmes`, at the end of `src/lib/tv.ts`: change `from` to move a programme, or write a new `draw` function on a grid of 50 x 26 blocks.
+
 ## Days off
 
 Add the date to `closedDates` under `hours` in `site.json`, for example `"closedDates": ["2027-01-01"]`. That day the site says it is closed and Google gets the same information. Close the day in cal.com separately.

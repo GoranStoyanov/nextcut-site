@@ -14,6 +14,7 @@
  * the frame, so the whole shop is always visible.
  */
 import { asset } from '../../lib/site';
+import { TV } from '../../lib/tv';
 
 const FLOOR = 46;
 const WIDTH = { p: 34, w: 60, b: 96 };
@@ -265,9 +266,11 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
         </g>
       ))}
 
-      {/* the clock */}
+      {/* the clock, set to the time in Varna by src/scripts/tv.ts */}
       <circle cx="410" cy="-288" r="17" fill="#E9E4D4" stroke="#17191C" stroke-width="4"></circle>
-      <path d="M410-299v11l8 5M410-275v3M397-288h-3M426-288h-3" fill="none" stroke="#17191C" stroke-width="2.5"></path>
+      <path d="M410-302v3M410-277v3M399-288h-3M424-288h-3" fill="none" stroke="#17191C" stroke-width="2"></path>
+      <path class="hour" d="M410-287v-8" transform="rotate(305 410 -288)" stroke="#17191C" stroke-width="3.2"></path>
+      <path class="minute" d="M410-286v-13" transform="rotate(60 410 -288)" stroke="#17191C" stroke-width="2"></path>
 
       {/* in the mirror: Plamen and the child */}
       <g>
@@ -441,6 +444,8 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
     <path d="M-552-416h1064v26h-1064z" fill="url(#metal)"></path>
     <path class="edge" d="M-552-416h1064v4h-1064z"></path>
   </svg>
+  {/* What is on TV depends on the hour: src/lib/tv.ts. It lies exactly over the screen drawn above. */}
+  <canvas class="tv" width={TV.w} height={TV.h}></canvas>
 </div>
 
 <style>
@@ -538,10 +543,18 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
   }
   svg {
     position: absolute;
-    bottom: 0;
+    bottom: calc(-1 * var(--drop, 0) * var(--s));
     left: calc(50% - 1482 * var(--s)); /* the shop together with the porch is centred */
     width: calc(3000 * var(--s));
     height: calc(1200 * var(--s));
+  }
+  .tv {
+    position: absolute;
+    bottom: calc((299 - var(--drop, 0)) * var(--s));
+    left: calc(50% - 180 * var(--s));
+    width: calc(100 * var(--s));
+    height: calc(52 * var(--s));
+    image-rendering: pixelated;
   }
   .wall-a { fill: var(--wall-a); }
   .wall-b { fill: var(--wall-b); }
@@ -623,7 +636,7 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
   }
   /* short screen: less gravel, so the roof does not touch the name */
   @container (max-height: 200px) {
-    svg { bottom: calc(-26 * var(--s)); }
+    svg, .tv { --drop: 26; }
   }
   @container (max-height: 235px) {
     .on.high { fill: var(--win); animation: none; }
