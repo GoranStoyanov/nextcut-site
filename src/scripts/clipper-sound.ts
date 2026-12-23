@@ -1,8 +1,9 @@
-/** The clipper sound, synthesised in the browser: a 100 Hz motor and a little blade noise. No files. */
+/** The clipper and scissors sounds, synthesised in the browser: a 100 Hz motor and a little blade noise. No files. */
 let ctx: AudioContext | undefined;
 let out: GainNode;
 let cut: GainNode;
 let motor: OscillatorNode;
+let noise: AudioBuffer;
 let stopTimer = 0;
 
 function setup() {
@@ -25,20 +26,20 @@ function setup() {
   motor.connect(soft);
   second.connect(secondGain).connect(soft);
 
-  const noise = ctx.createBufferSource();
-  const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
+  const hiss = ctx.createBufferSource();
+  noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const data = noise.getChannelData(0);
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  noise.buffer = buffer;
-  noise.loop = true;
+  hiss.buffer = noise;
+  hiss.loop = true;
   const band = ctx.createBiquadFilter();
   band.type = 'bandpass';
   band.frequency.value = 3800;
   cut = ctx.createGain();
   cut.gain.value = 0.1;
-  noise.connect(band).connect(cut).connect(out);
+  hiss.connect(band).connect(cut).connect(out);
 
-  for (const node of [motor, second, noise]) node.start();
+  for (const node of [motor, second, hiss]) node.start();
 }
 
 /** Only called from a press: otherwise the browser blocks sound, and it would be rude anyway. */
@@ -48,6 +49,34 @@ export function clipperOn() {
     clearTimeout(stopTimer);
     ctx!.resume();
     out.gain.setTargetAtTime(0.07, ctx!.currentTime, 0.02);
+  } catch {
+    /* no sound */
+  }
+}
+
+/** Scissors: two short snips, the second one a little higher. */
+export function snip() {
+  try {
+    if (!ctx) setup();
+    clearTimeout(stopTimer);
+    ctx!.resume();
+    for (const [after, pitch] of [[0.02, 5200], [0.19, 6400]]) {
+      const at = ctx!.currentTime + after;
+      const hiss = ctx!.createBufferSource();
+      hiss.buffer = noise;
+      const band = ctx!.createBiquadFilter();
+      band.type = 'bandpass';
+      band.frequency.setValueAtTime(pitch * 0.6, at);
+      band.frequency.exponentialRampToValueAtTime(pitch, at + 0.07);
+      band.Q.value = 2.5;
+      const level = ctx!.createGain();
+      level.gain.setValueAtTime(0.0001, at);
+      level.gain.exponentialRampToValueAtTime(0.16, at + 0.06);
+      level.gain.exponentialRampToValueAtTime(0.0001, at + 0.1);
+      hiss.connect(band).connect(level).connect(ctx!.destination);
+      hiss.start(at, Math.random() * 0.8, 0.12);
+    }
+    stopTimer = window.setTimeout(() => ctx?.suspend(), 700);
   } catch {
     /* no sound */
   }

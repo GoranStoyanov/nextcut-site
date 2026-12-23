@@ -188,7 +188,7 @@ const description = `${site.headline.join(' ')} Бръснарница във ${
   import '../scripts/booking';
   import '../scripts/hero';
   import '../scripts/tv';
-  import { clipperOff, clipperOn } from '../scripts/clipper-sound';
+  import { clipperOff, clipperOn, snip } from '../scripts/clipper-sound';
   import { openStatus } from '../lib/open-status';
 
   // Open or closed right now. Checked again so a page left open does not lie.
@@ -208,11 +208,16 @@ const description = `${site.headline.join(' ')} Бръснарница във ${
     document.addEventListener('visibilitychange', update);
   }
 
-  // A short buzz when the guard changes.
+  // Scissors for the top, a short buzz of the clippers for the sides.
   let buzz = 0;
-  document.querySelector('.guards')?.addEventListener('change', () => {
-    clipperOn();
+  document.querySelector('.guards')?.addEventListener('change', (e) => {
     clearTimeout(buzz);
+    if ((e.target as HTMLInputElement).name === 'top') {
+      clipperOff();
+      snip();
+      return;
+    }
+    clipperOn();
     buzz = window.setTimeout(clipperOff, 450);
   });
 
