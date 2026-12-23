@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { asset, site } from '../lib/site';
+import '../styles/v1.css';
+---
+
+<Base title={`Няма такава страница | ${site.shortName}`} description="Тази страница я няма." themeColor="#0B0C0C" noindex>
+  <main class="wrap lost">
+    <img src={asset('logo/logo-on-dark.svg')} alt={site.name} width="200" height="200" />
+    <h1 class="display">Тук няма какво да се подстриже.</h1>
+    <p>Тази страница я няма. Часовете са на началната.</p>
+    <a class="btn" href={asset('/')}><span>Към началната</span><span aria-hidden="true">→</span></a>
+  </main>
+</Base>
+
+<style>
+  .lost {
+    display: grid;
+    gap: 24px;
+    align-content: center;
+    justify-items: start;
+    min-height: 100svh;
+    padding-block: 40px;
+  }
+  img { height: auto; }
+  h1 {
+    max-width: 12em;
+    font-size: clamp(56px, 12vw, 150px);
+  }
+  p { font-size: 20px; }
+</style>

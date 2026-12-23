@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import Reserve from '../Reserve.astro';
+import { byPhone, isWorking, type Barber } from '../../lib/site';
+import { photo } from '../../lib/photos';
+import { widest } from '../../lib/width';
+
+interface Props {
+  barber: Barber;
+}
+const { barber } = Astro.props;
+const open = isWorking(barber);
+const picture = barber.photo ? photo(barber.photo) : null;
+const big = barber.name ?? 'Скоро';
+---
+
+<article class:list={['field', { lit: open, 'has-photo': picture }]}>
+  {
+    picture && (
+      <Image src={picture} alt={barber.name ?? ''} widths={[400, 800, 1200]} sizes="(min-width: 800px) 50vw, 100vw" />
+    )
+  }
+  <i class="strap"></i><i class="strap"></i>
+  <div class="glass">
+    <h3 class="display" style={`--em:${widest([big])}`}>{big}{barber.surname && <span>{' '}{barber.surname}</span>}</h3>
+    <div class="foot">
+      {
+        barber.bio ? (
+          <p>{barber.bio}</p>
+        ) : (
+          !barber.name && <p>Вторият бръснар</p>
+        )
+      }
+      {
+        open ? (
+          <Reserve
+            barber={barber}
+            class="pocket"
+            text={byPhone(barber) ? 'Запази по телефона' : 'Виж свободните часове'}
+            label={byPhone(barber) ? `Запази по телефона час при ${barber.name}` : `Виж свободните часове при ${barber.name}`}
+          />
+        ) : (
+          barber.name && <p class="soon">Скоро</p>
+        )
+      }
+    </div>
+  </div>
+</article>

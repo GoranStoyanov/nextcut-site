@@ -1,0 +1,181 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Reserve from '../components/Reserve.astro';
+import Scene from '../components/v1/Scene.astro';
+import Daylight from '../components/v1/Daylight.astro';
+import Clipper from '../components/v1/Clipper.astro';
+import Guards from '../components/v1/Guards.astro';
+import Comb from '../components/v1/Comb.astro';
+import BarberField from '../components/v1/BarberField.astro';
+import Prices from '../components/v1/Prices.astro';
+import { asset, closedDays, landmark, openDays, site, working } from '../lib/site';
+import { photo } from '../lib/photos';
+import { widest } from '../lib/width';
+import '../styles/v1.css';
+
+const [before, after] = site.headline;
+const words = (s: string) => s.split(' ');
+const [landmarkFirst, ...landmarkRest] = landmark.split(' ');
+const landmarkLines = [landmarkFirst, landmarkRest.join(' ')];
+
+const services = working[0]?.services ?? [];
+const priceText = services.map((s) => `${s.name.toLowerCase()} ${s.price} €`).join(', ');
+const title = `${site.shortName}: барбършоп във ${site.city}, ${site.address.split(',')[0]}`;
+const description = `${site.headline.join(' ')} Бръснарница във ${site.city}, ${site.address}.${priceText ? ` Цени: ${priceText}.` : ''} Запази час онлайн.`;
+---
+
+<Base title={title} description={description} themeColor="#0B0C0C">
+  <a class="skip" href="#ceni">Към цените</a>
+
+  <Daylight />
+
+  <header class="hero">
+    <div class="shop">
+      <Scene />
+      <div class="top wrap">
+        <div class="brand">
+          {/* Under 80 px the lettering in the logo is unreadable, so only the face is used, with the name beside it. */}
+          <picture>
+            <source media="(min-width: 1100px) and (min-aspect-ratio: 3/2) and (min-height: 600px)" srcset={asset('logo/logo-badge.svg')} />
+            <img src={asset('logo/icon.svg')} alt={site.name} width="40" height="40" />
+          </picture>
+          <span class="wordmark" aria-hidden="true">{site.shortName}</span>
+        </div>
+        <button class="sky" type="button" aria-label="Смени деня и нощта"><i></i></button>
+      </div>
+    </div>
+
+    <div
+      class="title"
+      style={`--em-stack:${widest(site.headline.flatMap(words))};--em-line:${widest(site.headline)}`}
+    >
+      <h1 class="display headline wrap">
+        <span class="phrase">{words(before).map((w, i, all) => <><span class="word"><span class:list={{ hairy: i === all.length - 1 }}>{w}</span></span>{' '}</>)}</span>
+        <span class="phrase after">{words(after).map((w) => <><span class="word">{w}</span>{' '}</>)}</span>
+      </h1>
+      <canvas class="hair" aria-hidden="true"></canvas>
+      <button class="clipper" type="button" hidden aria-label="Машинка: подстрижи заглавието, със звук">
+        <Clipper />
+      </button>
+    </div>
+
+    <div class="cta wrap" id="cta">
+      <div class="buttons">
+        {
+          working.map((b) => (
+            <Reserve barber={b} text={`Час при ${b.name}`} />
+          ))
+        }
+      </div>
+      <a class="rating" href={site.mapsUrl}>{site.google.rating} в Google · {site.google.count} отзива</a>
+    </div>
+  </header>
+
+  <div class="below">
+    <main>
+      <section class="barbers" aria-label="Бръснарите">
+        <h2 class="sr-only">Бръснарите</h2>
+        {site.barbers.map((b) => <BarberField barber={b} />)}
+      </section>
+
+      <section class="section wrap" id="ceni">
+        <h2 class="label">Цени</h2>
+        <Prices />
+      </section>
+
+      <Guards />
+
+      {
+        site.photos.length > 0 && (
+          <section class="photos" aria-label="Снимки">
+            {site.photos.slice(0, 6).map((p) => (
+              <Image src={photo(p.src)} alt={p.alt} widths={[400, 800, 1200]} sizes="(min-width: 800px) 34vw, 84vw" />
+            ))}
+          </section>
+        )
+      }
+
+      <section class="section wrap reviews">
+        <h2 class="label">
+          <a href={site.mapsUrl}>Отзиви в Google</a>
+        </h2>
+        {
+          site.reviews.map((r) => (
+            <figure>
+              <blockquote>„{r.text}“</blockquote>
+              <figcaption>{r.author}</figcaption>
+            </figure>
+          ))
+        }
+      </section>
+
+      <Comb />
+
+      <section class="section wrap place">
+        <h2
+          class="display"
+          style={`--em-stack:${widest(landmarkLines)};--em-line:${widest([landmark])}`}
+        >
+          {landmarkLines.map((l) => <><span set:html={l.replace(/\d+/, '<b>$&</b>')} />{' '}</>)}
+        </h2>
+        <address>
+          <p>{site.address}, {site.city}</p>
+        </address>
+        <dl class="hours" aria-label="Работно време">
+          <div>
+            <dt>{openDays}</dt>
+            <dd class="display"><span>{site.hours.opens}</span> до <span>{site.hours.closes}</span></dd>
+          </div>
+          {closedDays && (
+            <div class="closed">
+              <dt>{closedDays}</dt>
+              <dd class="display">Почивка</dd>
+            </div>
+          )}
+        </dl>
+        <div class="buttons">
+          <a class="btn" href={site.mapsUrl}><span>Упътване</span><span aria-hidden="true">→</span></a>
+          <a class="btn line" href={site.phone.href}><span>Обади се</span><span>{site.phone.display}</span></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <img src={asset('logo/logo-on-dark.svg')} alt={site.name} width="420" height="420" loading="lazy" />
+      {site.social.facebook && <a href={site.social.facebook}>Facebook</a>}
+      {site.social.instagram && <a href={site.social.instagram}>Instagram</a>}
+    </footer>
+
+    {
+      working.length > 0 && (
+        <nav class="bar" aria-label="Запази час">
+          {working.map((b) => (
+            <Reserve barber={b} text={working.length > 1 ? b.name! : `Час при ${b.name}`} label={`Час при ${b.name}`} />
+          ))}
+        </nav>
+      )
+    }
+  </div>
+</Base>
+
+<script>
+  import '../scripts/booking';
+  import '../scripts/hero';
+  import { clipperOff, clipperOn } from '../scripts/clipper-sound';
+
+  // A short buzz when the guard changes.
+  let buzz = 0;
+  document.querySelector('.guards')?.addEventListener('change', () => {
+    clipperOn();
+    clearTimeout(buzz);
+    buzz = window.setTimeout(clipperOff, 450);
+  });
+
+  // The bottom bar only appears once the first-screen buttons are out of view.
+  const cta = document.getElementById('cta');
+  const bar = document.querySelector('.bar');
+  if (cta && bar) {
+    new IntersectionObserver(([e]) => bar.toggleAttribute('inert', e.isIntersecting)).observe(cta);
+  }
+</script>

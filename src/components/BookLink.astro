@@ -1,0 +1,16 @@
+---
+/**
+ * Link to cal.com. Without JavaScript it is a plain link, with JavaScript
+ * src/scripts/booking.ts opens the same calendar over the page.
+ * Deliberately not data-cal-link: embed.js would catch it by itself without stopping the navigation.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import { calHref } from '../lib/site';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'href'> {
+  to: string;
+}
+const { to, ...rest } = Astro.props;
+---
+
+<a href={calHref(to)} data-book={to} {...rest}><slot /></a>

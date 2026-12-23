@@ -1,0 +1,754 @@
+/* Design 1: The Shop Window. Loaded by src/pages/index.astro and 404.astro. */
+
+:root {
+  --black: #0b0c0c;
+  --white: #f1f1ec;
+  --frost: #8f938f;
+  --apron: #e5a823; /* mustard, from Plamen's apron */
+  --teal: #5bb8ae; /* Fabian's apron */
+  --leather: #4a2a1a; /* its pockets and straps */
+  --pad: 16px;
+  --display: 'Sofia Sans Extra Condensed', 'Condensed Fallback', 'Arial Narrow', sans-serif;
+  color-scheme: dark;
+}
+@media (min-width: 700px) {
+  :root {
+    --pad: 40px;
+  }
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--black);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-bottom: 96px;
+}
+body {
+  margin: 0;
+  color: var(--white);
+  font: 500 17px/1.45 'Sofia Sans', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, figure, blockquote {
+  margin: 0;
+  padding: 0;
+  font-weight: inherit;
+}
+ul {
+  list-style: none;
+}
+address {
+  font-style: normal;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 3px;
+}
+
+.wrap {
+  padding-inline: max(var(--pad), env(safe-area-inset-left)) max(var(--pad), env(safe-area-inset-right));
+}
+.display {
+  font-family: var(--display);
+  font-weight: 900;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.skip {
+  position: absolute;
+  z-index: 5;
+  top: 8px;
+  left: 8px;
+  padding: 12px 16px;
+  background: var(--white);
+  color: var(--black);
+}
+.skip:not(:focus) {
+  transform: translateY(-200%);
+}
+
+/* Buttons */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 20px;
+  background: var(--apron);
+  color: var(--black);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-decoration: none;
+}
+/* leather pocket with stitching */
+.btn.second {
+  background: var(--teal);
+}
+.btn svg {
+  flex: none;
+}
+.btn.pocket {
+  background: var(--leather);
+  color: var(--white);
+  outline: 2px dashed #c98a4b;
+  outline-offset: -7px;
+}
+.btn.line {
+  background: none;
+  color: var(--white);
+  box-shadow: inset 0 0 0 2px var(--white);
+}
+.btn > :last-child {
+  transition: translate 0.2s;
+}
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--white);
+    color: var(--black);
+  }
+  .btn:hover > [aria-hidden]:last-child {
+    translate: 6px 0;
+  }
+}
+[aria-busy='true'] {
+  cursor: progress;
+}
+.btn[aria-busy='true'] {
+  background: var(--frost);
+  color: var(--black);
+}
+.buttons {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+/* First screen */
+.hero {
+  display: grid;
+  grid-template-rows: minmax(150px, 1fr) auto auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: clip;
+}
+.shop {
+  position: relative;
+}
+.top {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 48px;
+}
+[data-time='day'] .top {
+  color: var(--black);
+}
+.brand {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.brand picture {
+  flex: none;
+  display: block;
+}
+.brand img {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+.wordmark {
+  font: 900 28px/1 var(--display);
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+@media (max-width: 350px) {
+  .brand {
+    gap: 6px;
+  }
+  .brand img {
+    width: 36px;
+    height: 36px;
+  }
+  .wordmark {
+    font-size: 24px;
+  }
+}
+/* Sun or moon. It is a button: switches day and night. */
+.sky {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.sky i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset -7px 3px 0 0 var(--white);
+  rotate: 200deg;
+  transition: background-color 0.4s, box-shadow 0.4s;
+}
+[data-time='day'] .sky i {
+  background: #ffd24a;
+  box-shadow: inset 0 0 0 0 #ffd24a;
+}
+[data-time='day'] .hero .sky:focus-visible {
+  outline-color: var(--black);
+}
+
+.title {
+  touch-action: pan-y pinch-zoom; /* sideways cuts, up and down scrolls; has no effect on inline elements */
+  --size: min((100vw - 2 * var(--pad)) / var(--em-stack), 14.6vh);
+  --size: min((100vw - 2 * var(--pad)) / var(--em-stack), 14.6svh);
+  position: relative;
+}
+.headline {
+  padding-block: 0.12em 0.02em;
+  font-size: var(--size);
+}
+.phrase,
+.word {
+  display: block;
+  white-space: nowrap;
+}
+.after {
+  color: var(--apron);
+}
+/* The hair is drawn over the headline, and the clippings fall in front of the buttons. */
+.hair {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100% + 130px);
+  pointer-events: none;
+}
+.hairy {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.clipper {
+  position: absolute;
+  z-index: 2;
+  right: max(var(--pad), env(safe-area-inset-right));
+  bottom: 0.08em;
+  width: max(48px, 0.38em);
+  height: 0.78em;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--size);
+  transform-origin: 50% 0;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.clipper svg {
+  display: block;
+  height: 100%;
+  margin-inline: auto;
+  overflow: visible;
+}
+.clipper.on {
+  cursor: grabbing;
+}
+.clipper.on .switch {
+  translate: 0 16px;
+}
+
+.cta {
+  display: grid;
+  gap: 4px;
+  padding-block: 10px 4px;
+}
+.rating {
+  white-space: nowrap;
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+
+@media (max-width: 420px) {
+  /* two buttons side by side on a narrow screen */
+  .hero .btn:not(:only-child),
+  .bar .btn:not(:only-child) {
+    gap: 6px;
+    padding-inline: 12px;
+  }
+}
+@media (min-width: 660px) {
+  .cta {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 24px;
+  }
+  .hero .btn {
+    min-width: 200px;
+  }
+}
+@media (min-width: 640px) and (min-aspect-ratio: 1/1) {
+  .title {
+    --size: min((100vw - 2 * var(--pad)) / var(--em-line), 24vh);
+    --size: min((100vw - 2 * var(--pad)) / var(--em-line), 24svh);
+  }
+  .word {
+    display: inline;
+  }
+}
+@media (min-width: 700px) {
+  .top {
+    min-height: 64px;
+    font-size: 18px;
+  }
+  .wordmark {
+    font-size: 36px;
+  }
+  .cta {
+    gap: 32px;
+    padding-block: 20px 28px;
+  }
+  .btn {
+    min-height: 64px;
+    padding-inline: 24px;
+    font-size: 20px;
+  }
+  .hero .btn {
+    min-width: clamp(200px, 27vw, 280px);
+  }
+}
+
+/* Wide screen: there is room for the full logo beside the shop */
+@media (min-width: 1100px) and (min-aspect-ratio: 3/2) and (min-height: 600px) {
+  .top {
+    align-items: start;
+    padding-top: 20px;
+  }
+  .brand img {
+    width: clamp(112px, 10vw, 180px);
+    height: auto;
+  }
+  .brand .wordmark {
+    display: none;
+  }
+}
+
+/* Short screen: a small phone with the browser bars showing, or a phone on its side */
+@media (max-height: 600px) and (max-aspect-ratio: 1/1) {
+  .title {
+    --size: min((100vw - 2 * var(--pad)) / var(--em-stack), 14vh);
+  }
+}
+@media (max-height: 500px) and (min-width: 640px) {
+  .cta {
+    padding-block: 10px 4px;
+  }
+  .title {
+    --size: min((100vw - 2 * var(--pad)) / var(--em-line), 21vh);
+  }
+}
+
+/* The two barbers: two aprons. The dark one is still waiting for its owner. */
+.barbers {
+  display: grid;
+  gap: 8px;
+}
+.field {
+  --cloth: #242726;
+  --band: #353a38;
+  position: relative;
+  display: grid;
+  grid-template-rows: clamp(44px, 6vw, 88px) 1fr;
+  background: #121414;
+  color: var(--frost);
+}
+.field.lit {
+  --cloth: var(--apron);
+  --band: #8a4a22;
+  color: var(--black);
+}
+.field.lit + .field.lit {
+  --cloth: var(--teal);
+  --band: #17474a;
+  --leather: #123a3d;
+}
+.strap {
+  position: absolute;
+  top: 0;
+  left: 18%;
+  width: clamp(18px, 2vw, 30px);
+  height: calc(clamp(44px, 6vw, 88px) + 30px);
+  background: radial-gradient(circle at 50% calc(100% - 12px), #e9d9b8 0 4px, transparent 4.5px) var(--band);
+}
+.strap + .strap {
+  left: auto;
+  right: 18%;
+}
+.glass {
+  grid-row: 2;
+  display: grid;
+  align-content: space-between;
+  gap: 28px;
+  container-type: inline-size;
+  padding: clamp(44px, 5vw, 72px) var(--pad) var(--pad);
+  background:
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.35) 0 8px, transparent 8px 14px) 0 8px / 100% 2px no-repeat,
+    var(--cloth);
+}
+.glass h3 {
+  font-size: calc(100cqi / max(var(--em), 2.92));
+  white-space: nowrap;
+}
+.glass h3 span {
+  display: block;
+  margin-top: 0.12em;
+  font-size: 0.36em;
+}
+.foot {
+  display: grid;
+  gap: 20px;
+  align-items: end;
+  font-size: 20px;
+  font-weight: 600;
+}
+.foot > * {
+  min-width: 0;
+}
+.field .btn:focus-visible {
+  outline: 3px solid var(--black);
+  outline-offset: 3px;
+}
+.field.has-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+}
+.field.has-photo {
+  min-height: 130vw;
+}
+.field.has-photo .strap {
+  display: none;
+}
+.field.has-photo .glass {
+  position: relative;
+}
+.field.has-photo .glass {
+  align-self: end;
+  padding-top: 24px;
+}
+@media (min-width: 800px) {
+  .barbers {
+    grid-template-columns: 1fr 1fr;
+  }
+  .glass {
+    min-height: 34vw;
+  }
+  .field.has-photo {
+    min-height: 60vw;
+  }
+  .field.has-photo .glass {
+    min-height: 0;
+  }
+}
+
+/* Sections */
+.section {
+  padding-block: clamp(64px, 10vw, 144px);
+}
+.label {
+  margin-bottom: 20px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.label a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+
+/* Prices */
+.prices {
+  margin-inline: calc(-1 * var(--pad));
+  border-top: 4px solid var(--frost);
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 16px;
+  row-gap: 8px;
+  align-items: baseline;
+  padding: 24px var(--pad) 20px;
+  border-bottom: 4px solid var(--frost);
+}
+.row .display {
+  font-size: clamp(72px, 15vw, 200px);
+}
+.row .price {
+  color: var(--apron);
+  white-space: nowrap;
+}
+.row:not(.columns) .price {
+  grid-area: 1 / 2 / 3 / 3;
+  align-self: center;
+}
+.meta,
+.offer {
+  font-size: clamp(17px, 1.8vw, 24px);
+}
+.row.columns {
+  grid-template-columns: 1fr 1fr;
+}
+.offer {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.offer .who {
+  font-weight: 700;
+}
+.offer .price {
+  font-size: clamp(56px, 9vw, 120px);
+}
+@media (min-width: 800px) {
+  .row.columns {
+    grid-template-columns: 2fr 1fr 1fr;
+    align-items: start;
+  }
+  .row.columns .meta {
+    grid-area: 2 / 1;
+  }
+  .row.columns .offer {
+    grid-row: 1 / 3;
+  }
+}
+
+/* Photos */
+.photos {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  padding-block: 40px;
+  /* the bands run behind the photos */
+  background:
+    linear-gradient(var(--frost) 0 0) 0 calc(50% - 60px) / 100% 4px no-repeat,
+    linear-gradient(var(--frost) 0 0) 0 calc(50% - 48px) / 100% 4px no-repeat,
+    linear-gradient(var(--frost) 0 0) 0 50% / 100% 72px no-repeat;
+}
+.photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1);
+  aspect-ratio: 4/5;
+  grid-column: span 3;
+}
+.photos img:nth-child(3n + 1) {
+  grid-column: 1 / span 5;
+  aspect-ratio: 5/4;
+}
+.photos img:nth-child(3n) {
+  margin-top: 40px;
+}
+@media (min-width: 800px) {
+  .photos img {
+    grid-column: span 2;
+  }
+  .photos img:nth-child(3n + 1) {
+    grid-column: span 2;
+    aspect-ratio: 4/5;
+  }
+  .photos img:nth-child(3n + 2) {
+    margin-top: 80px;
+  }
+}
+
+/* Reviews */
+.reviews figure + figure {
+  margin-top: clamp(48px, 7vw, 104px);
+}
+.reviews blockquote {
+  max-width: 22em;
+  font-size: clamp(28px, 4.4vw, 64px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-indent: -0.42em;
+  padding-left: 0.42em;
+  text-wrap: pretty;
+}
+.reviews figcaption {
+  margin-top: 16px;
+  padding-left: calc(0.42 * clamp(28px, 4.4vw, 64px));
+  font-size: 18px;
+  color: var(--frost);
+}
+
+/* Where we are */
+.place h2 {
+  font-size: calc((100vw - 2 * var(--pad)) / var(--em-stack));
+}
+.place h2 b {
+  color: var(--apron);
+  font-weight: inherit;
+}
+.place h2 span {
+  display: block;
+  white-space: nowrap;
+}
+.place address {
+  margin-block: 32px;
+  font-size: clamp(20px, 2.2vw, 30px);
+  font-weight: 600;
+  text-wrap: balance;
+}
+.hours {
+  margin: 0 0 40px;
+  display: grid;
+  gap: 24px;
+}
+.hours dt {
+  font-size: clamp(20px, 2.2vw, 30px);
+  font-weight: 700;
+}
+.hours dd {
+  margin: 8px 0 0;
+  font-size: clamp(56px, 17vw, 150px);
+  white-space: nowrap;
+}
+.hours dd span {
+  color: var(--apron);
+}
+.hours .closed {
+  color: var(--frost);
+}
+.hours .closed dd {
+  font-size: clamp(40px, 9vw, 150px);
+}
+@media (min-width: 900px) {
+  .hours {
+    grid-template-columns: auto auto;
+    justify-content: start;
+    column-gap: 80px;
+  }
+  .hours dd,
+  .hours .closed dd {
+    font-size: min(9vw, 150px);
+  }
+}
+.place .buttons {
+  grid-auto-flow: row;
+}
+@media (min-width: 700px) {
+  .place h2 {
+    font-size: calc((100vw - 2 * var(--pad)) / var(--em-line));
+  }
+  .place h2 span {
+    display: inline;
+  }
+  .place .buttons {
+    grid-template-columns: repeat(2, minmax(0, 420px));
+  }
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  justify-content: center;
+  padding-block: 24px 72px;
+  font-size: 16px;
+  color: var(--frost);
+}
+footer img {
+  flex: 0 0 auto;
+  width: min(100%, 420px);
+  height: auto;
+  margin-inline: calc((100% - min(100%, 420px)) / 2);
+}
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+/* The booking bar on phones. Sticks to the bottom, but has its own space at the end of the page. */
+.bar {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px var(--pad) calc(8px + env(safe-area-inset-bottom));
+  background: var(--black);
+  transition: translate 0.25s, visibility 0.25s;
+}
+.bar[inert] {
+  translate: 0 100%;
+  visibility: hidden;
+}
+@media (min-width: 800px) {
+  .bar {
+    display: none;
+  }
+}
+
+/* Motion */
+@media (prefers-reduced-motion: no-preference) {
+  /* The clipper twitches a few times until someone touches it */
+  .clipper:not(.used) svg {
+    animation: nudge 5s 2.5s 4;
+  }
+  .clipper.on svg {
+    animation: hum 0.07s linear infinite;
+  }
+}
+@keyframes nudge {
+  0%, 12%, 100% { rotate: 0deg; }
+  2%, 6%, 10% { rotate: -5deg; }
+  4%, 8% { rotate: 5deg; }
+}
+@keyframes hum {
+  50% { translate: 0.8px 0.6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition: none !important;
+  }
+}

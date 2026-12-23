@@ -1,0 +1,220 @@
+---
+/**
+ * "What number on the sides?": pick a guard and the side hair becomes that long.
+ * Works with CSS alone (:has), JavaScript only adds the sound.
+ * The lengths are the usual ones for clipper guard numbers, hence „около“ (about).
+ */
+const guards = [
+  { n: 0, mm: 'под 1 мм', text: 'Почти до кожа.' },
+  { n: 1, mm: 'около 3 мм', text: 'Кожата прозира.' },
+  { n: 2, mm: 'около 6 мм', text: 'Късо, но си е коса.' },
+  { n: 3, mm: 'около 10 мм', text: 'Стегнато, без да е голо.' },
+  { n: 4, mm: 'около 13 мм', text: 'По-меко отстрани.' },
+  { n: 5, mm: 'около 16 мм', text: 'Само за форма.' },
+];
+
+// The side hairs: rows down the temple, from the top to the ear. Identical on every build.
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const strands = (() => {
+  const d: string[] = [];
+  for (let row = 0; row < 4; row++)
+    for (let i = 0; i < 46; i++) {
+      const t = (i + rnd()) / 46;
+      const x = 121 - 14 * Math.sin(t * 1.7) + row * 4 + rnd() * 3;
+      const y = 106 + t * 100;
+      const a = Math.PI - 0.25 - t * 0.45 - rnd() * 0.35;
+      const len = 40 + rnd() * 10;
+      const dx = Math.cos(a) * len;
+      const dy = Math.sin(a) * len;
+      d.push(
+        `M${x.toFixed(1)} ${y.toFixed(1)}q${(dx * 0.6).toFixed(1)} ${(dy * 0.3).toFixed(1)} ${dx.toFixed(1)} ${(dy + 8).toFixed(1)}`,
+      );
+    }
+  return d;
+})();
+---
+
+<section class="guards" aria-labelledby="guards-title">
+  <div class="wrap grid">
+    <h2 class="display" id="guards-title">На колко отстрани?</h2>
+
+    <svg class="head" viewBox="0 24 400 420" aria-hidden="true">
+      <defs>
+        <g id="side">
+          <path class="stubble" d="M126 100Q108 146 110 216l10 4q2-40 14-66 6-26 4-54z"></path>
+          <g class="strands">{strands.map((d) => <path d={d} pathLength="1" />)}</g>
+        </g>
+      </defs>
+      <path d="M20 444q8-62 118-74l62 26 62-26q110 12 118 74z" fill="#35618A"></path>
+      <path d="M152 300h96v74q-48 34-96 0z" fill="#B97F5B"></path>
+      <path d="M146 362q54 40 108 0l4 14q-58 44-116 0z" fill="#F1F1EC"></path>
+      <ellipse cx="104" cy="222" rx="13" ry="23" fill="#C08863"></ellipse>
+      <ellipse cx="296" cy="222" rx="13" ry="23" fill="#C08863"></ellipse>
+      <path d="M108 170Q106 82 200 82t92 88l-4 84q-8 76-88 92-80-16-88-92z" fill="#D09A74"></path>
+      <use href="#side"></use>
+      <use href="#side" transform="matrix(-1 0 0 1 400 0)"></use>
+      <path d="M122 134Q96 66 168 50q96-28 128 34 6 26-16 52-14-26-44-28-50 8-88-2-16 8-26 28z" fill="#15110E"></path>
+      <path d="M150 92q50-34 116-22M160 78q48-24 100-14" fill="none" stroke="#4A3B30" stroke-width="4"></path>
+      <path d="M140 186q18-12 40-4M220 182q22-8 40 4" fill="none" stroke="#15110E" stroke-width="9"></path>
+      <path d="M150 208q12-8 24 0M226 208q12-8 24 0" fill="none" stroke="#15110E" stroke-width="6"></path>
+      <path d="M202 204l-10 42q8 8 20 2" fill="none" stroke="#A8704E" stroke-width="5"></path>
+      <path d="M110 226q8 34 22 38 20 4 32-4 36-12 72 0 12 8 32 4 14-4 22-38l-3 40q-4 74-87 96-83-22-87-96z" fill="#15110E"></path>
+      <path d="M172 282q28-10 56 0-28 18-56 0z" fill="#A85F50"></path>
+    </svg>
+
+    <fieldset>
+      <legend class="sr-only">Номер на приставката</legend>
+      <div class="numbers">
+        {
+          guards.map((g) => (
+            <label class="display">
+              <input type="radio" name="guard" value={g.n} checked={g.n === 2} aria-describedby={`guard-${g.n}`} />
+              <span>{g.n}</span>
+            </label>
+          ))
+        }
+      </div>
+      {
+        guards.map((g) => (
+          <p class="result" id={`guard-${g.n}`} data-n={g.n}>
+            <strong>
+              Номер {g.n}, {g.mm}.
+            </strong>{' '}
+            {g.text}
+          </p>
+        ))
+      }
+      <p class="note">Не си сигурен? На стола ще го решите заедно.</p>
+    </fieldset>
+  </div>
+</section>
+
+<style>
+  .guards {
+    --l: 0.2;
+    --shade: 0.8;
+    background: var(--white);
+    color: var(--black);
+    overflow: hidden;
+  }
+  .guards:has([value='0']:checked) { --l: 0; --shade: 0.16; }
+  .guards:has([value='1']:checked) { --l: 0.09; --shade: 0.5; }
+  .guards:has([value='3']:checked) { --l: 0.36; --shade: 0.92; }
+  .guards:has([value='4']:checked) { --l: 0.6; --shade: 0.96; }
+  .guards:has([value='5']:checked) { --l: 0.9; --shade: 1; }
+
+  .grid {
+    display: grid;
+    padding-top: clamp(48px, 7vw, 96px);
+  }
+  h2 {
+    font-size: clamp(64px, 18.5vw, 150px);
+  }
+  .head {
+    display: block;
+    width: min(100%, 420px);
+    margin: 24px auto 0;
+  }
+  .stubble {
+    fill: #15110e;
+    opacity: var(--shade);
+    transition: opacity 0.35s;
+  }
+  .strands {
+    fill: none;
+    stroke: #15110e;
+    stroke-width: 2.2;
+    stroke-linecap: butt;
+    stroke-dasharray: var(--l) 2;
+  }
+  .strands path {
+    transition: stroke-dasharray 0.35s;
+  }
+  fieldset {
+    min-width: 0;
+    margin: 0 calc(-1 * var(--pad));
+    padding: 0 0 40px;
+    border: 0;
+  }
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    background: var(--black);
+    color: var(--white);
+  }
+  label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 88px;
+    font-size: clamp(56px, 7vw, 110px);
+    cursor: pointer;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  label:has(:checked) {
+    background: var(--apron);
+    color: var(--black);
+  }
+  label:has(:focus-visible) {
+    outline: 3px solid var(--white);
+    outline-offset: -6px;
+  }
+  label:has(:checked:focus-visible) {
+    outline-color: var(--black);
+  }
+  @media (hover: hover) {
+    label:not(:has(:checked)):hover { color: var(--apron); }
+  }
+  .result,
+  .note {
+    padding-inline: var(--pad);
+  }
+  .result {
+    display: none;
+    margin-top: 20px;
+    font-size: clamp(20px, 2vw, 28px);
+    line-height: 1.3;
+  }
+  strong { font-weight: 800; }
+  .guards:has([value='0']:checked) [data-n='0'],
+  .guards:has([value='1']:checked) [data-n='1'],
+  .guards:has([value='2']:checked) [data-n='2'],
+  .guards:has([value='3']:checked) [data-n='3'],
+  .guards:has([value='4']:checked) [data-n='4'],
+  .guards:has([value='5']:checked) [data-n='5'] {
+    display: block;
+  }
+  .note {
+    margin-top: 6px;
+    color: #4d514e;
+  }
+  @media (min-width: 900px) {
+    .grid {
+      grid-template-columns: 1fr minmax(0, 40vw);
+      grid-template-rows: auto 1fr;
+      column-gap: 40px;
+    }
+    h2 { font-size: min(11vw, 190px); }
+    .head {
+      grid-area: 1 / 2 / 3 / 3;
+      align-self: end;
+      width: 100%;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+    fieldset {
+      align-self: end;
+      margin-right: 0;
+      padding-top: 40px;
+    }
+  }
+</style>

@@ -1,0 +1,44 @@
+---
+/**
+ * Prices only, no booking: the time is picked under the barber.
+ * If both barbers charge the same there is one price per row, otherwise a column for each.
+ */
+import { site } from '../../lib/site';
+
+const barbers = site.barbers.filter((b) => b.name && b.services.length);
+const names = [...new Set(barbers.flatMap((b) => b.services.map((s) => s.name)))];
+const rows = names.map((name) => {
+  const offers = barbers.map((b) => ({ barber: b.name, service: b.services.find((s) => s.name === name) }));
+  const any = offers.find((o) => o.service)!.service!;
+  return { name, note: offers.find((o) => o.service?.note)?.service?.note, offers, any };
+});
+const same = rows.every((r) =>
+  r.offers.every((o) => o.service?.price === r.any.price && o.service?.minutes === r.any.minutes),
+);
+---
+
+<ul class="prices">
+  {
+    rows.map(({ name, note, offers, any }) => (
+      <li class:list={['row', { columns: !same }]}>
+        <span class="display name">{name}</span>
+        <span class="meta">{[note, same && `${any.minutes} мин`].filter(Boolean).join(', ')}</span>
+        {same ? (
+          <span class="display price">{any.price} €</span>
+        ) : (
+          offers.map((o) => (
+            <span class="offer">
+              {o.service && (
+                <>
+                  <span class="who">{o.barber}</span>
+                  <span class="display price">{o.service.price} €</span>
+                  <span class="min">{o.service.minutes} мин</span>
+                </>
+              )}
+            </span>
+          ))
+        )}
+      </li>
+    ))
+  }
+</ul>

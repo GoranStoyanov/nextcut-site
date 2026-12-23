@@ -1,0 +1,111 @@
+---
+import { asset, bookable, priceRange, site, working } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  themeColor: string;
+  noindex?: boolean;
+}
+const { title, description, themeColor, noindex = false } = Astro.props;
+const live: boolean = import.meta.env.LIVE; // SITE_URL is set, so this is the real site
+const hidden = noindex || !live;
+
+const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
+const canonical = live && !noindex ? absolute(Astro.url.pathname) : null;
+const ogImage = absolute(asset('og.png'));
+
+const fontFaces = `
+@font-face{font-family:"Sofia Sans";src:url("${asset('fonts/sofia-sans.woff2')}") format("woff2");font-weight:1 1000;font-display:swap}
+@font-face{font-family:"Sofia Sans Extra Condensed";src:url("${asset('fonts/sofia-sans-extra-condensed.woff2')}") format("woff2");font-weight:1 1000;font-display:swap}
+@font-face{font-family:"Condensed Fallback";src:local("Arial Black"),local("Arial Bold"),local("Roboto Bold"),local("Roboto");size-adjust:58%}
+`;
+
+const social = [site.social.facebook, site.social.instagram].filter(Boolean);
+// The reviews are left out on purpose: Google does not accept a business rating itself.
+const business = {
+  '@type': 'HairSalon',
+  '@id': canonical ? `${canonical}#shop` : undefined,
+  name: site.name,
+  alternateName: site.shortName,
+  description,
+  url: canonical ?? undefined,
+  image: canonical ? ogImage : undefined,
+  logo: canonical ? absolute(asset('apple-touch-icon.png')) : undefined,
+  telephone: site.phone.href.replace('tel:', ''),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address,
+    addressLocality: site.city,
+    addressCountry: 'BG',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: site.geo.lat, longitude: site.geo.lng },
+  hasMap: site.mapsUrl,
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: site.hours.days,
+    opens: site.hours.opens,
+    closes: site.hours.closes,
+  },
+  priceRange,
+  currenciesAccepted: 'EUR',
+  makesOffer: working.flatMap((b) =>
+    b.services.map((s) => ({
+      '@type': 'Offer',
+      price: s.price,
+      priceCurrency: 'EUR',
+      itemOffered: { '@type': 'Service', name: `${s.name}${s.note ? ` (${s.note})` : ''} при ${b.name}` },
+    })),
+  ),
+  potentialAction: bookable.map((b) => ({
+    '@type': 'ReserveAction',
+    name: `Час при ${b.name}`,
+    target: `https://cal.com/${b.calUser}`,
+  })),
+  sameAs: social.length ? social : undefined,
+};
+const website = canonical && {
+  '@type': 'WebSite',
+  '@id': `${canonical}#site`,
+  url: canonical,
+  name: site.shortName,
+  alternateName: site.name,
+  inLanguage: 'bg',
+};
+const jsonLd = { '@context': 'https://schema.org', '@graph': [business, website].filter(Boolean) };
+---
+
+<!doctype html>
+<html lang="bg">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={hidden ? 'noindex' : 'max-image-preview:large'} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content={themeColor} />
+    <link rel="icon" href={asset('favicon.ico')} sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href={asset('logo/icon.svg')} />
+    <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={asset('fonts/sofia-sans-extra-condensed.woff2')} />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={asset('fonts/sofia-sans.woff2')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="bg_BG" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={site.headline.join(' ')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style is:inline set:html={fontFaces}></style>
+    {!noindex && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

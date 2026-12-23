@@ -1,0 +1,34 @@
+---
+/**
+ * Booking button for a barber. With calUser it leads to his calendar,
+ * without calUser it calls the shop until the calendar is ready.
+ */
+import BookLink from './BookLink.astro';
+import { byPhone, site, type Barber } from '../lib/site';
+
+interface Props {
+  barber: Barber;
+  class?: string;
+  text: string;
+  label?: string;
+}
+const { barber, text, label, class: extra } = Astro.props;
+const phone = byPhone(barber);
+const classes = ['btn', extra, barber.id !== site.barbers[0].id && 'second'];
+---
+
+{
+  phone ? (
+    <a class:list={classes} href={site.phone.href} aria-label={`${label ?? `${text}, по телефона`}: ${site.phone.display}`}>
+      <span>{text}</span>
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M6.5 2.500l4 5-2.5 3q1.8 3.7 5.5 5.500l3-2.5 5 4-2 4q-7 1.5-13-4.500T2.5 4.500z" fill="currentColor" />
+      </svg>
+    </a>
+  ) : (
+    <BookLink to={barber.calUser!} class:list={classes} aria-label={label}>
+      <span>{text}</span>
+      <span aria-hidden="true">→</span>
+    </BookLink>
+  )
+}

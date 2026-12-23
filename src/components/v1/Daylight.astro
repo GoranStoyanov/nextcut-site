@@ -1,0 +1,25 @@
+---
+/**
+ * Day or night, from the current height of the sun above the barbershop,
+ * no matter where the phone is. Placed before the scene so there is no flicker.
+ */
+import { site } from '../../lib/site';
+const { lat, lng } = site.geo;
+---
+
+<script is:inline define:vars={{ lat, lng }}>
+  (() => {
+    const r = Math.PI / 180;
+    const d = Date.now() / 864e5 - 10957.5; // days since 1 Jan 2000, 12:00 UTC
+    const g = (357.529 + 0.98560028 * d) * r;
+    const l = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * r;
+    const e = 23.44 * r;
+    const dec = Math.asin(Math.sin(e) * Math.sin(l));
+    const ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l));
+    const h = (280.46062 + 360.98564737 * d + lng) * r - ra;
+    const height = Math.asin(
+      Math.sin(lat * r) * Math.sin(dec) + Math.cos(lat * r) * Math.cos(dec) * Math.cos(h),
+    );
+    document.documentElement.dataset.time = height > -0.015 ? 'day' : 'night';
+  })();
+</script>

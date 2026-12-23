@@ -1,0 +1,15 @@
+---
+/** A comb across the whole screen: coarse on the left, fine on the right. Divides the sections. */
+---
+
+<div class="comb" aria-hidden="true"></div>
+
+<style>
+  .comb {
+    height: 56px;
+    background:
+      linear-gradient(var(--frost) 0 0) 0 0 / 100% 16px no-repeat,
+      repeating-linear-gradient(90deg, var(--frost) 0 6px, transparent 6px 14px) 0 0 / 50% 100% no-repeat,
+      repeating-linear-gradient(90deg, var(--frost) 0 3px, transparent 3px 7px) 100% 0 / 50% 100% no-repeat;
+  }
+</style>
