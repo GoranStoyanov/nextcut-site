@@ -7,6 +7,8 @@
  * their faces are in the mirror; Fabian (curls, fade) trims the beard of a client who faces east.
  * The heads are above the film so they can be seen.
  *
+ * Outside opening hours (html[data-closed]) everything marked "people" is gone and a sign hangs in the window.
+ *
  * Day and night are only colours: html[data-time="day"] changes the variables below.
  * Without JavaScript it is night.
  *
@@ -96,6 +98,27 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
   { x: 208, y: -290, w: 52, things: [['m', 213], ['m', 226], ['m', 239], ['c', 250]] },
   { x: 208, y: -250, w: 52, things: [['j', 211, '#2F4FA3'], ['j', 223, '#4E9A3B'], ['b', 237, '#2F9FB0'], ['b', 247, '#17191C']] },
 ];
+
+// Fireworks behind the blocks, at night only. All share one cycle: a volley, a pause, a smaller one, a long pause.
+// The low ones fit a short screen, in the gaps between the roofs. The high ones show on tall phones. at: seconds into the cycle.
+const fireworks = [
+  { x: 34, y: -500, r: 52, at: 2.5, colors: ['#FFD84A', '#FF7A3E'] },
+  { x: 411, y: -508, r: 36, at: 4.2, colors: ['#6BE3FF', '#F1F1EC'] },
+  { x: 1115, y: -472, r: 68, at: 3.4, colors: ['#FF5C8A', '#FFD84A'] },
+  { x: 190, y: -735, r: 100, at: 3.4, colors: ['#FF5C8A', '#FFD84A'] },
+  { x: -230, y: -665, r: 84, at: 5.2, colors: ['#3DDC84', '#F1F1EC'] },
+  { x: 60, y: -640, r: 66, at: 16, colors: ['#B48CFF', '#6BE3FF'] },
+  { x: 390, y: -690, r: 76, at: 17.2, colors: ['#FFD84A', '#FF7A3E'] },
+].map((f) => {
+  // rings of sparks: long rays with a dot at the tip, and shorter rays in between
+  const ring = (n: number, from: number, to: number, turn: number) =>
+    Array.from({ length: n }, (_, k) => {
+      const a = ((k + turn) / n) * 2 * Math.PI;
+      const p = (d: number) => `${(Math.cos(a) * d * f.r).toFixed(1)} ${(Math.sin(a) * d * f.r).toFixed(1)}`;
+      return `M${p(from)}L${p(to)}`;
+    }).join('');
+  return { ...f, outer: ring(16, 0.6, 0.84, 0) + ring(16, 0.99, 1, 0), inner: ring(12, 0.22, 0.46, 0.5) };
+});
 ---
 
 <div class="scene" aria-hidden="true">
@@ -170,6 +193,18 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
     </defs>
 
     <g class="cloud"><path d="M-420-800h210a34 34 0 0 0-6-67 60 60 0 0 0-112-24 44 44 0 0 0-66 34 30 30 0 0 0-26 57z"></path></g>
+
+    <g class="fireworks">
+      {fireworks.map((f) => (
+        <g class="night" transform={`translate(${f.x} ${f.y})`} style={`--at:${f.at}s`}>
+          <path class="rocket" d="M0 0v26" stroke={f.colors[0]} />
+          <g class="burst">
+            <path d={f.outer} stroke={f.colors[0]} />
+            <path d={f.inner} stroke={f.colors[1]} />
+          </g>
+        </g>
+      ))}
+    </g>
 
     {
       drawn.map((b, i) => (
@@ -398,7 +433,7 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
       <path class="minute" d="M410-286v-13" transform="rotate(60 410 -288)" stroke="#17191C" stroke-width="2"></path>
 
       {/* in the mirror: Plamen and the child */}
-      <g>
+      <g class="people">
         <path d="M66-182q-2-46 14-52l12-4 13 4q12 6 12 52z" fill="#73746F"></path>
         <path d="M81-238l7 9 5-5 5 5 7-9 3 4-9 13-6-7-6 7-9-13z" fill="#5F605C"></path>
         <path d="M80-235l7 11M106-235l-7 11" stroke="#F1F1EC" stroke-width="1.5"></path>
@@ -443,12 +478,13 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
 
       {/* shadows on the floor: everyone stands on the same line, y = -35 */}
       <g class="feet">
-        <ellipse cx="21" cy="-35" rx="32" ry="4"></ellipse><ellipse cx="108" cy="-34" rx="50" ry="4"></ellipse>
-        <ellipse cx="287" cy="-35" rx="30" ry="4"></ellipse><ellipse cx="368" cy="-35" rx="50" ry="4"></ellipse>
+        <ellipse class="people" cx="21" cy="-35" rx="32" ry="4"></ellipse><ellipse cx="108" cy="-34" rx="50" ry="4"></ellipse>
+        <ellipse class="people" cx="287" cy="-35" rx="30" ry="4"></ellipse><ellipse cx="368" cy="-35" rx="50" ry="4"></ellipse>
       </g>
 
       {/* the child in the chair, back to us, on a booster seat */}
       <path d="M66-40h84v7H66zM101-76h14v38h-14z" fill="#2A2D31"></path>
+      <g class="people">
       <path d="M72-100q-2-96 26-108h20q28 12 26 108z" fill="#F1F1EC"></path>
       <path d="M80-140v36M94-186v30M122-186v30M136-140v36" stroke="#5BB8AE" stroke-width="4"></path>
       <path d="M102-222h12v14h-12z" fill="#D9A27C"></path>
@@ -456,13 +492,14 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
       <circle cx="108" cy="-235" r="15.5" fill="#EDBD98"></circle>
       <path d="M92-232q-2-20 16-20t16 20q-1 8-5 9h-22q-4-1-5-9zM104-251q2-8 9-8-4 3-2 8z" fill="#8A5A34"></path>
       <path class="shaggy" d="M89-222q-8-32 19-34 27 2 19 34-5 5-9 0-5 5-10 0-5 5-10 0-4 5-9 0z" fill="#8A5A34"></path>
+      </g>
       <path d="M92-172q0-12 12-12h8q12 0 12 12l4 62H88z" fill="#1B1C20"></path>
       <path d="M98-166q10-5 20 0l3 44H95z" fill="none" stroke="#3A3D43" stroke-width="2"></path>
       <path d="M76-112h64v10H76z" fill="#E5A823"></path>
       <path d="M58-130h16v8H58zM142-130h16v8h-16zM62-124h7v28h-7zM147-124h7v28h-7zM68-102h80q6 0 6 8v14H62v-14q0-8 6-8z" fill="#1B1C20"></path>
 
       {/* Plamen, back to us */}
-      <g class="plamen" transform="translate(-22 -10)">
+      <g class="plamen people" transform="translate(-22 -10)">
         <path d="M20-84h18l-1 53H22zM46-84h18l-2 53H47z" fill="#C08863"></path>
         <path d="M49-62l12 3M49-56l12 3M49-50l12 3" stroke="#4A4540" stroke-width="3"></path>
         <path d="M18-35h22v10H18zM45-35h22v10H45z" fill="#1D2638"></path>
@@ -505,7 +542,7 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
       <use href="#chair-side" x="318" y="-20"></use>
 
       {/* the bearded client, in profile */}
-      <g transform="translate(0 -12)">
+      <g class="people" transform="translate(0 -12)">
       <path d="M388-116h30q10 0 13 10l12 46-13 4-16-38h-26z" fill="#41607F"></path>
       <path d="M429-60l14-4 15 7q2 6-2 6h-26z" fill="#F1F1EC"></path>
       <path d="M340-212h20v16h-20z" fill="#B97F5B"></path>
@@ -521,7 +558,7 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
       </g>
 
       {/* Fabian: curls on top, fade on the sides */}
-      <g class="fabian">
+      <g class="fabian people">
         <path d="M268-134h36l-2 88h-15l-2-56-3 56h-15z" fill="#2C333D"></path>
         <path d="M265-48h20l5 8v5h-25zM284-48h19l6 8v5h-25z" fill="#F1F1EC"></path>
         <path d="M278-258h15v20h-15z" fill="#C8936E"></path>
@@ -564,6 +601,14 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
       <image href={asset('logo/logo.svg')} x="156" y="-199" width="112" height="112" clip-path="url(#logo-band)"></image>
     </g>
     <path class="shine" clip-path="url(#panes)" d="M-200-350h50l-90 272h-50zM330-350h34l-110 320h-34zM386-350h70l-110 320h-70z"></path>
+
+    {/* closed: a sign behind the glass, where Fabian works during the day */}
+    <g class="sign">
+      <path d="M296-262l50-86 50 86" fill="none" stroke="#17191C" stroke-width="2.5"></path>
+      <path d="M262-264h168q5 0 5 5v50q0 5-5 5h-168q-5 0-5-5v-50q0-5 5-5z" fill="#17191C"></path>
+      <path d="M263-258h166v48h-166z" fill="none" stroke="#E5A823" stroke-width="2"></path>
+      <text x="346" y="-221">Затворено</text>
+    </g>
 
     {/* the window frames */}
     <path class="trim" d="M-262-364h748v6h-748zM480-364h8v334h-8zM-262-70h240v6h-240z"></path>
@@ -703,6 +748,17 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
   .on { fill: var(--win-on); }
   .christmas { display: none; }
   :global(html[data-christmas]) .christmas { display: inline; }
+  .fireworks, .sign { display: none; }
+  .fireworks { fill: none; stroke-width: 3.4; stroke-linecap: round; }
+  .rocket, .burst { opacity: 0; }
+  :global(html[data-closed]) .sign { display: inline; }
+  :global(html[data-closed]) .people { display: none; }
+  .sign text {
+    font: 900 37px var(--display);
+    text-anchor: middle;
+    text-transform: uppercase;
+    fill: #f1f1ec;
+  }
   .wire { fill: none; stroke: #0f1a14; stroke-width: 1.2; }
   .bulbs { fill: none; stroke-width: 6; stroke-linecap: round; }
   .c0 { stroke: #ff4b3e; }
@@ -762,6 +818,9 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
   .shaggy { opacity: 0; }
 
   @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-fireworks]) .fireworks { display: inline; }
+    .rocket { animation: launch 28s var(--at) infinite; }
+    .burst { animation: burst 28s var(--at) infinite; }
     .on { animation: blink 14s steps(1) infinite; }
     .bulbs { animation: twinkle 2.8s ease-in-out infinite; }
     .c1 { animation-delay: -0.7s; }
@@ -818,6 +877,18 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
     0%, 62% { fill: var(--win-on); }
     63%, 88% { fill: var(--win); }
     89%, 100% { fill: var(--win-on); }
+  }
+  @keyframes launch {
+    0% { opacity: 0; transform: translateY(190px); animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1); }
+    0.5% { opacity: 0.9; }
+    3.4% { opacity: 0.9; transform: none; }
+    3.8%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes burst {
+    0%, 3.4% { opacity: 0; transform: scale(0.08); animation-timing-function: cubic-bezier(0.1, 0.8, 0.3, 1); }
+    3.8% { opacity: 1; }
+    7% { opacity: 1; transform: none; }
+    10.5%, 100% { opacity: 0; transform: translateY(14px) scale(1.06); }
   }
   @keyframes twinkle { 50% { opacity: 0.55; } }
   @keyframes climb {

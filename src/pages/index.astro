@@ -198,6 +198,7 @@ const description = `${site.headline.join(' ')} Бръснарница във ${
     const update = () => {
       const s = openStatus(hours);
       status.hidden = !s;
+      document.documentElement.toggleAttribute('data-closed', !s?.open);
       if (!s || status.textContent === s.text) return;
       status.textContent = s.text;
       status.classList.toggle('open', s.open);

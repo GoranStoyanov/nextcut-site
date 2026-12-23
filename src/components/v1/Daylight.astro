@@ -3,13 +3,18 @@
  * Day or night, from the current height of the sun above the barbershop,
  * no matter where the phone is. Placed before the scene so there is no flicker.
  * The Christmas decorations go the same way: up to and including the last day in Varna, then they are gone.
+ * The fireworks have their own last day. Outside opening hours the shop is empty, with a sign in the window;
+ * src/pages/index.astro keeps that right on a page left open.
  */
 import { site } from '../../lib/site';
 const { lat, lng } = site.geo;
-const { lastDay } = site.christmas;
+const { lastDay, fireworksLastDay } = site.christmas;
+const { opens, closes, closedDates } = site.hours;
+const week = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const openOn = site.hours.days.map((d) => week.indexOf(d));
 ---
 
-<script is:inline define:vars={{ lat, lng, lastDay }}>
+<script is:inline define:vars={{ lat, lng, lastDay, fireworksLastDay, opens, closes, closedDates, openOn }}>
   (() => {
     const r = Math.PI / 180;
     const d = Date.now() / 864e5 - 10957.5; // days since 1 Jan 2000, 12:00 UTC
@@ -23,8 +28,13 @@ const { lastDay } = site.christmas;
       Math.sin(lat * r) * Math.sin(dec) + Math.cos(lat * r) * Math.cos(dec) * Math.cos(h),
     );
     document.documentElement.dataset.time = height > -0.015 ? 'day' : 'night';
-    // sv-SE writes dates as 2027-01-04
-    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Sofia' });
-    document.documentElement.toggleAttribute('data-christmas', today <= lastDay);
+    // sv-SE writes the time as 2027-01-04 18:05:00
+    const [today, time] = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Sofia' }).split(' ');
+    const open =
+      openOn.includes(new Date(today).getUTCDay()) && !closedDates.includes(today) && time >= opens && time < closes;
+    const root = document.documentElement;
+    root.toggleAttribute('data-christmas', today <= lastDay);
+    root.toggleAttribute('data-fireworks', today <= fireworksLastDay);
+    root.toggleAttribute('data-closed', !open);
   })();
 </script>
