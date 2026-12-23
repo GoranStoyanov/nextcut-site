@@ -1,9 +1,11 @@
 ---
 /**
  * "How much should stay?": pick the length on top and on the sides, and the drawing follows.
- * To keep the two apart, the top choice sits above the head and is in centimetres (scissors),
- * the side choice sits below it and is a clipper guard number. At the end: one sentence to say in the chair.
- * Even the shortest top is longer than the longest sides, so every combination is a real haircut.
+ * To keep the two apart, the top choice sits above the head and the side choice below it.
+ * The sides are clipper guard numbers. The top is a guard number too (0 and 1, values n0 and n1) or centimetres
+ * with scissors, as two groups with their own captions. At the end: one sentence to say in the chair.
+ * There is no standard for the top, only for the guards. When the top is shorter than the sides, a line says so;
+ * with JavaScript, picking 0 or 1 on top brings the sides down with it (src/pages/index.astro).
  * Works with CSS alone (:has), JavaScript only adds the sound.
  * The lengths are the usual ones for clipper guard numbers, hence „около“ (about).
  */
@@ -17,30 +19,41 @@ const guards = [
 ];
 
 // The hair on top: the outline up to the hairline, then the lighter strokes on it.
+// 0 and 1 are the clippers: the scalp shows through, as much as on the sides.
+const SCALP = 'M126 100Q146 76 200 76 254 76 274 100L262 100Q252 111 200 111 148 111 138 100z';
+// Number 1 stands a little above the skull, with a smooth edge: at 3 mm hair reads as an even shadow, not as strands.
+const BUZZ = 'M126 100Q145 72 200 72 255 72 274 100L262 100Q252 111 200 111 148 111 138 100z';
 const HAIRLINE = 'q-14-26-44-28-50 8-88-2-18 8-28 30z';
 const tops = [
+  { id: 'n0', n: 0, label: 'номер 0 на машинката', say: 'нула', size: 'Номер 0, под 1 мм.', text: 'Шапката вече е задължителна.' },
+  { id: 'n1', n: 1, label: 'номер 1 на машинката', say: 'единица', size: 'Номер 1, около 3 мм.', text: 'Къса четина, нула грижи.' },
   {
-    cm: 2, text: 'Ставаш и излизаш.',
-    hair: `M116 138Q106 104 126 84l2-9 10 3 5-10 10 4 7-9 10 5 9-9 9 7 10-8 8 8 11-6 6 8 11-4 5 9 11-1 3 10 10 2 0 10q16 16 14 34${HAIRLINE}`,
+    id: '1', n: 1, label: '1 сантиметър', say: '1 см', size: '1 см.', text: 'Гребен не ти трябва.',
+    hair: `M116 138Q104 100 132 84 160 69 200 69 242 69 268 85 296 102 286 138L284 138${HAIRLINE}`,
+    shine: 'M152 88l3-5M174 83l2-5M198 81l1-5M222 83l3-5M244 88l4-5',
+  },
+  {
+    id: '2', n: 2, label: '2 сантиметра', say: '2 см', size: '2 см.', text: 'Ставаш и излизаш.',
+    hair: `M116 138Q106 104 126 84l2-9 10 3 5-10 10 4 7-9 10 5 9-9 9 7 10-8 8 8 11-6 6 8 11-4 5 9 11-1 3 10 10 2 0 10 9-1 2 9Q291 114 286 138L284 138${HAIRLINE}`,
     shine: 'M150 88l5-10M172 80l4-10M196 77l3-10M220 79l6-9M242 87l7-8',
   },
   {
-    cm: 4, text: 'Разрошваш я с пръсти и си готов.',
+    id: '4', n: 4, label: '4 сантиметра', say: '4 см', size: '4 см.', text: 'Разрошваш я с пръсти и си готов.',
     hair: `M116 138Q100 112 112 88 104 84 102 74 112 77 119 74 116 64 120 54 128 63 138 60 140 48 150 41 153 52 163 52 171 40 184 37 183 48 192 50 204 38 219 39 214 49 222 53 236 46 249 51 241 57 246 65 260 62 271 71 262 73 266 82 280 84 286 95 279 95 281 102 292 120 286 138L284 138${HAIRLINE}`,
     shine: 'M138 96q0-14 10-24M164 88q0-16 12-26M196 86q2-16 16-26M230 88q4-12 16-18',
   },
   {
-    cm: 6, text: 'Стига за път на една страна.',
+    id: '6', n: 6, label: '6 сантиметра', say: '6 см', size: '6 см.', text: 'Стига за път на една страна.',
     hair: `M116 138Q94 64 168 48q96-28 128 34 6 26-16 56${HAIRLINE}`,
     shine: 'M150 92q50-34 116-22M160 78q48-24 100-14',
   },
   {
-    cm: 8, text: 'Има какво да вдигнеш.',
+    id: '8', n: 8, label: '8 сантиметра', say: '8 см', size: '8 см.', text: 'Има какво да вдигнеш.',
     hair: `M116 138Q92 92 112 62 126 24 184 18q34-14 70-2 48 14 50 58 0 36-20 64${HAIRLINE}`,
     shine: 'M136 100q-4-46 48-62M160 100q0-38 52-52M190 102q8-32 56-38M222 104q14-20 46-18',
   },
   {
-    cm: 10, text: 'Пада настрани или се прибира назад.',
+    id: '10', n: 10, label: '10 сантиметра', say: '10 см', size: '10 см.', text: 'Пада настрани или се прибира назад.',
     hair: `M116 138Q88 96 106 62 126 18 190 14q74-8 108 38 22 32 20 80-2 40-14 62-2-34-20-62${HAIRLINE}`,
     shine: 'M134 96q10-52 74-54 66 0 88 62 6 24 6 44M154 98q18-36 62-34 48 4 68 50M182 102q24-20 50-10 24 8 40 28',
   },
@@ -73,21 +86,23 @@ const strands = (() => {
     <h2 class="display" id="guards-title">Колко да остане?</h2>
 
     <div class="choice" role="radiogroup" aria-labelledby="top-title">
-      <p class="what" id="top-title"><b>Отгоре</b> <span>в сантиметри</span></p>
-      <div class="numbers five">
+      <p class="what" id="top-title"><b>Отгоре</b> <span>машинка или ножица</span></p>
+      <div class="numbers eight">
+        <span class="unit" aria-hidden="true">номер</span>
+        <span class="unit cm" aria-hidden="true">сантиметри</span>
         {
           tops.map((t) => (
             <label class="display">
-              <input type="radio" name="top" value={t.cm} checked={t.cm === 6} aria-describedby={`top-${t.cm}`} />
-              <span>{t.cm}</span>
+              <input type="radio" name="top" value={t.id} checked={t.id === '6'} aria-label={t.label} aria-describedby={`top-${t.id}`} />
+              <span>{t.n}</span>
             </label>
           ))
         }
       </div>
       {
         tops.map((t) => (
-          <p class="result" id={`top-${t.cm}`} data-top={t.cm}>
-            <strong>{t.cm} см.</strong> {t.text}
+          <p class="result" id={`top-${t.id}`} data-top={t.id}>
+            <strong>{t.size}</strong> {t.text}
           </p>
         ))
       }
@@ -96,7 +111,7 @@ const strands = (() => {
     <svg class="head" viewBox="0 4 400 420" aria-hidden="true">
       <defs>
         <g id="side">
-          <path class="stubble" d="M126 100Q108 146 110 216l10 4q2-40 14-66 6-26 4-54z"></path>
+          <path class="stubble" d="M126 100Q109 124 108 170L110 216l10 4q2-40 14-66 6-26 4-54z"></path>
           <g class="strands">{strands.map((d) => <path d={d} pathLength="1" />)}</g>
         </g>
       </defs>
@@ -105,13 +120,19 @@ const strands = (() => {
       <path d="M146 362q54 40 108 0l4 14q-58 44-116 0z" fill="#F1F1EC"></path>
       <ellipse cx="104" cy="222" rx="13" ry="23" fill="#C08863"></ellipse>
       <ellipse cx="296" cy="222" rx="13" ry="23" fill="#C08863"></ellipse>
-      <path d="M108 170Q106 82 200 82t92 88l-4 84q-8 76-88 92-80-16-88-92z" fill="#D09A74"></path>
+      <path d="M108 170C108 100 134 76 200 76S292 100 292 170l-4 84q-8 76-88 92-80-16-88-92z" fill="#D09A74"></path>
       <use href="#side"></use>
       <use href="#side" transform="matrix(-1 0 0 1 400 0)"></use>
       {tops.map((t) => (
-        <g class="top" data-top={t.cm}>
-          <path d={t.hair} fill="#15110E" />
-          <path d={t.shine} fill="none" stroke="#4A3B30" stroke-width="4" />
+        <g class="top" data-top={t.id}>
+          {t.hair ? (
+            <>
+              <path d={t.hair} fill="#15110E" />
+              <path d={t.shine} fill="none" stroke="#4A3B30" stroke-width="4" />
+            </>
+          ) : (
+            <path d={t.n ? BUZZ : SCALP} fill={t.n ? '#725541' : '#15110E'} opacity={t.n ? 1 : 0.16} />
+          )}
         </g>
       ))}
       <path d="M140 186q18-12 40-4M220 182q22-8 40 4" fill="none" stroke="#15110E" stroke-width="9"></path>
@@ -148,8 +169,9 @@ const strands = (() => {
     <div class="say">
       <p>На стола кажи:</p>
       <p class="display">
-        „{tops.map((t) => <span data-top={t.cm}>{t.cm} см</span>)} отгоре, {guards.map((g) => <span data-side={g.n}>{g.say}</span>)} отстрани“
+        „<span class="two">{tops.map((t) => <span data-top={t.id}>{t.say}</span>)} отгоре, {guards.map((g) => <span data-side={g.n}>{g.say}</span>)} отстрани</span><span class="one">{guards.slice(0, 2).map((g) => <span data-side={g.n}>{g.say}</span>)} навсякъде</span>“
       </p>
+      <p class="note shorter">Така отгоре става по-късо, отколкото отстрани.</p>
       <p class="note">Не си сигурен? Ще го решите заедно.</p>
     </div>
   </div>
@@ -164,7 +186,7 @@ const strands = (() => {
     overflow: hidden;
   }
   .guards:has([name='guard'][value='0']:checked) { --l: 0; --shade: 0.16; }
-  .guards:has([name='guard'][value='1']:checked) { --l: 0.09; --shade: 0.5; }
+  .guards:has([name='guard'][value='1']:checked) { --l: 0; --shade: 0.5; }
   .guards:has([name='guard'][value='3']:checked) { --l: 0.28; --shade: 0.92; }
   .guards:has([name='guard'][value='4']:checked) { --l: 0.36; --shade: 0.96; }
   .guards:has([name='guard'][value='5']:checked) { --l: 0.45; --shade: 1; }
@@ -179,7 +201,7 @@ const strands = (() => {
   }
   .head {
     display: block;
-    width: min(82%, 400px);
+    width: min(75%, 400px);
     margin: 0 auto;
   }
   .stubble {
@@ -226,7 +248,21 @@ const strands = (() => {
     background: var(--black);
     color: var(--white);
   }
-  .five { grid-template-columns: repeat(5, 1fr); }
+  .eight { grid-template-columns: repeat(8, 1fr); }
+  .eight label { font-size: clamp(42px, 6vw, 92px); }
+  .unit {
+    grid-column: span 2;
+    padding: 4px 0 6px;
+    color: #b4b8b3;
+    font-size: 15px;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .cm { grid-column: span 6; }
+  .cm,
+  .eight label:nth-of-type(3) {
+    border-left: 2px solid #5a5e5b;
+  }
   label {
     position: relative;
     display: grid;
@@ -267,9 +303,13 @@ const strands = (() => {
   }
   strong { font-weight: 800; }
   .result,
+  .shorter,
   .say span {
     display: none;
   }
+  .guards:has([name='top'][value='n0']:checked) .result[data-top='n0'],
+  .guards:has([name='top'][value='n1']:checked) .result[data-top='n1'],
+  .guards:has([name='top'][value='1']:checked) .result[data-top='1'],
   .guards:has([name='top'][value='2']:checked) .result[data-top='2'],
   .guards:has([name='top'][value='4']:checked) .result[data-top='4'],
   .guards:has([name='top'][value='6']:checked) .result[data-top='6'],
@@ -283,6 +323,9 @@ const strands = (() => {
   .guards:has([name='guard'][value='5']:checked) .result[data-side='5'] {
     display: block;
   }
+  .guards:has([name='top'][value='n0']:checked) span[data-top='n0'],
+  .guards:has([name='top'][value='n1']:checked) span[data-top='n1'],
+  .guards:has([name='top'][value='1']:checked) span[data-top='1'],
   .guards:has([name='top'][value='2']:checked) span[data-top='2'],
   .guards:has([name='top'][value='4']:checked) span[data-top='4'],
   .guards:has([name='top'][value='6']:checked) span[data-top='6'],
@@ -296,6 +339,9 @@ const strands = (() => {
   .guards:has([name='guard'][value='5']:checked) span[data-side='5'] {
     display: inline;
   }
+  .guards:has([name='top'][value='n0']:checked) .top[data-top='n0'],
+  .guards:has([name='top'][value='n1']:checked) .top[data-top='n1'],
+  .guards:has([name='top'][value='1']:checked) .top[data-top='1'],
   .guards:has([name='top'][value='2']:checked) .top[data-top='2'],
   .guards:has([name='top'][value='4']:checked) .top[data-top='4'],
   .guards:has([name='top'][value='6']:checked) .top[data-top='6'],
@@ -312,6 +358,23 @@ const strands = (() => {
     font-size: clamp(44px, 12.4vw, 84px);
     line-height: 1;
     text-wrap: balance;
+  }
+  .guards:has([value='n0']:checked):not(:has([name='guard'][value='0']:checked)) .shorter,
+  .guards:has([value='n1']:checked):not(:has([name='guard']:is([value='0'], [value='1']):checked)) .shorter,
+  .guards:has([name='top'][value='1']:checked):has([name='guard']:is([value='4'], [value='5']):checked) .shorter {
+    display: block;
+  }
+  /* the same number on top and on the sides */
+  .say .two {
+    display: inline;
+  }
+  .guards:has([value='n0']:checked):has([name='guard'][value='0']:checked) .two,
+  .guards:has([value='n1']:checked):has([name='guard'][value='1']:checked) .two {
+    display: none;
+  }
+  .guards:has([value='n0']:checked):has([name='guard'][value='0']:checked) .one,
+  .guards:has([value='n1']:checked):has([name='guard'][value='1']:checked) .one {
+    display: inline;
   }
   .note {
     color: #4d514e;

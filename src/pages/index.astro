@@ -208,17 +208,25 @@ const description = `${site.headline.join(' ')} Бръснарница във ${
     document.addEventListener('visibilitychange', update);
   }
 
-  // Scissors for the top, a short buzz of the clippers for the sides.
+  // Clippers buzz for a guard number, scissors snip for centimetres.
+  // 0 or 1 on top usually means the whole head, so the sides come down too, and go back up with a longer top.
   let buzz = 0;
-  document.querySelector('.guards')?.addEventListener('change', (e) => {
+  const guards = document.querySelector('.guards');
+  const side = (n: number | string) => guards!.querySelector<HTMLInputElement>(`[name="guard"][value="${n}"]`)!;
+  let wanted = Number(guards?.querySelector<HTMLInputElement>('[name="guard"]:checked')?.value);
+  guards?.addEventListener('change', (e) => {
+    const { name, value } = e.target as HTMLInputElement;
+    const clippers = name === 'guard' || value.startsWith('n');
+    if (name === 'guard') wanted = Number(value);
+    else side(clippers ? Math.min(wanted, Number(value[1])) : wanted).checked = true;
     clearTimeout(buzz);
-    if ((e.target as HTMLInputElement).name === 'top') {
+    if (clippers) {
+      clipperOn();
+      buzz = window.setTimeout(clipperOff, 450);
+    } else {
       clipperOff();
       snip();
-      return;
     }
-    clipperOn();
-    buzz = window.setTimeout(clipperOff, 450);
   });
 
   // The bottom bar only appears once the first-screen buttons are out of view.
