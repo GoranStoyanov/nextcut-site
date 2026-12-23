@@ -35,6 +35,10 @@ function paint() {
   for (let y = 0; y < TV.h; y++) ctx.fillRect(0, y, 17 - Math.floor(y / 3), 1);
 }
 
+// Safari snaps the canvas to whole pixels, so the match drawn underneath would show along the edge.
+paint();
+document.querySelector('.scene .drawn-match')?.remove();
+
 let timer = 0;
 let seen = false;
 function play() {
