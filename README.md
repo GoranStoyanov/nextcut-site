@@ -51,6 +51,14 @@ Fabian's name is already in. In `site.json`, fill in the rest of the entry with 
 
 A value that is `null` or starts with `TODO` does not appear on the site.
 
+## Days off
+
+Add the date to `closedDates` under `hours` in `site.json`, for example `"closedDates": ["2027-01-01"]`. That day the site says it is closed and Google gets the same information. Close the day in cal.com separately.
+
+The „Отворено сега“ line follows the clock in Varna and `days`, `opens` and `closes` in the same place. The large text uses `display`, so change both.
+
+The answers under „Преди да дойдеш“ are in `beforeYouCome`.
+
 ## Photos
 
 The files go in `src/photos/`, and `site.json` only holds their names. The site resizes them and makes them black and white by itself.

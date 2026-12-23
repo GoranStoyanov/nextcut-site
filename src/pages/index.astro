@@ -122,6 +122,22 @@ const description = `${site.headline.join(' ')} Бръснарница във ${
         <address>
           <p>{site.address}, {site.city}</p>
         </address>
+        {site.beforeYouCome.length > 0 && (
+          <>
+            <h3 class="label">Преди да дойдеш</h3>
+            <dl class="before">
+              {site.beforeYouCome.map((q) => (
+                <div>
+                  <dt>{q.question}</dt>
+                  <dd>{q.answer}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
+        )}
+        <h3 class="label">Работно време</h3>
+        {/* Filled in by JavaScript. Without it the hours below say everything. */}
+        <p class="status" data-hours={JSON.stringify(site.hours)} hidden></p>
         <dl class="hours" aria-label="Работно време">
           <div>
             <dt>{openDays}</dt>
@@ -141,10 +157,19 @@ const description = `${site.headline.join(' ')} Бръснарница във ${
       </section>
     </main>
 
-    <footer class="wrap">
-      <img src={asset('logo/logo-on-dark.svg')} alt={site.name} width="420" height="420" loading="lazy" />
-      {site.social.facebook && <a href={site.social.facebook}>Facebook</a>}
-      {site.social.instagram && <a href={site.social.instagram}>Instagram</a>}
+    <footer>
+      <div class="wrap">
+        <img src={asset('logo/logo.svg')} alt={site.name} width="360" height="360" loading="lazy" />
+        <p class="display" style={`--em:${widest(words(after))}`}>
+          {words(after).map((w) => <><span>{w}</span>{' '}</>)}
+        </p>
+        {(site.social.facebook || site.social.instagram) && (
+          <div class="social">
+            {site.social.facebook && <a href={site.social.facebook}>Facebook</a>}
+            {site.social.instagram && <a href={site.social.instagram}>Instagram</a>}
+          </div>
+        )}
+      </div>
     </footer>
 
     {
@@ -163,6 +188,23 @@ const description = `${site.headline.join(' ')} Бръснарница във ${
   import '../scripts/booking';
   import '../scripts/hero';
   import { clipperOff, clipperOn } from '../scripts/clipper-sound';
+  import { openStatus } from '../lib/open-status';
+
+  // Open or closed right now. Checked again so a page left open does not lie.
+  const status = document.querySelector<HTMLElement>('.status');
+  if (status) {
+    const hours = JSON.parse(status.dataset.hours!);
+    const update = () => {
+      const s = openStatus(hours);
+      status.hidden = !s;
+      if (!s || status.textContent === s.text) return;
+      status.textContent = s.text;
+      status.classList.toggle('open', s.open);
+    };
+    update();
+    setInterval(update, 30_000);
+    document.addEventListener('visibilitychange', update);
+  }
 
   // A short buzz when the guard changes.
   let buzz = 0;

@@ -13,6 +13,8 @@ Taken from Google and from his cal.com on 23 December 2026.
 - [ ] Phone: 089 927 4797
 - [ ] Does "by Plamen" stay on the logo now that there are two of them?
 - [ ] 1 January 2027 is open for booking in cal.com. Close it if he is off that day.
+- [x] Days off around the holidays: 24, 25, 26 December and 1 January
+- [x] No card payments, walk-ins welcome, free parking in the area
 
 ## Photos and text
 - [ ] The shop window at dusk with the lamps on (replaces the drawn scene)

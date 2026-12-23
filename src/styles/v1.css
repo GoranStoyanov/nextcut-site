@@ -633,6 +633,43 @@ a {
   font-weight: 600;
   text-wrap: balance;
 }
+.before {
+  display: grid;
+  gap: 20px 48px;
+  margin: 0 0 56px;
+  font-size: clamp(20px, 2.2vw, 30px);
+}
+.before dt {
+  font-weight: 700;
+  color: var(--apron);
+}
+.before dd {
+  margin: 4px 0 0;
+  text-wrap: balance;
+}
+@media (min-width: 700px) {
+  .before {
+    grid-template-columns: repeat(3, auto);
+    justify-content: start;
+  }
+}
+.status {
+  margin: 0 0 24px;
+  text-wrap: balance;
+  font-size: clamp(20px, 2.2vw, 30px);
+  font-weight: 700;
+}
+.status::before {
+  content: '';
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.5em;
+  background: var(--frost);
+}
+.status.open::before {
+  background: var(--teal);
+}
 .hours {
   margin: 0 0 40px;
   display: grid;
@@ -682,26 +719,40 @@ a {
   }
 }
 
+/* The end: the logo printed on Plamen's apron */
 footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
+  --logo: clamp(120px, 38vw, 360px);
+  --gap: clamp(16px, 5vw, 80px);
+  padding-block: clamp(32px, 5vw, 72px);
+  background: var(--apron);
+  color: var(--black);
+}
+footer .wrap {
+  display: grid;
+  grid-template-columns: var(--logo) 1fr;
+  gap: 24px var(--gap);
   align-items: center;
-  justify-content: center;
-  padding-block: 24px 72px;
-  font-size: 16px;
-  color: var(--frost);
 }
 footer img {
-  flex: 0 0 auto;
-  width: min(100%, 420px);
+  width: 100%;
   height: auto;
-  margin-inline: calc((100% - min(100%, 420px)) / 2);
 }
-footer a {
+footer .display {
+  font-size: min((100vw - 2 * var(--pad) - var(--logo) - var(--gap)) / var(--em), 240px);
+}
+footer .display span {
+  display: block;
+}
+footer .social {
+  display: flex;
+  gap: 24px;
+  grid-column: 1 / -1;
+}
+footer .social a {
   display: inline-flex;
   align-items: center;
   min-height: 48px;
+  font-weight: 700;
 }
 
 /* The booking bar on phones. Sticks to the bottom, but has its own space at the end of the page. */

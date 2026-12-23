@@ -7,7 +7,12 @@
   "geo": { "lat": 43.2360418, "lng": 27.888302 },
   "mapsUrl": "https://www.google.com/maps/search/?api=1&query=BARBERSHOP%20NEXT%20CUT%20BY%20PLAMEN&query_place_id=ChIJ-67hzwhVpEAR6VF05b8hmcc",
   "phone": { "display": "089 927 4797", "href": "tel:+359899274797" },
-  "hours": { "display": "Вторник до събота, 10:00 до 19:00", "days": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "10:00", "closes": "19:00" },
+  "hours": { "display": "Вторник до събота, 10:00 до 19:00", "days": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "10:00", "closes": "19:00", "closedDates": ["2026-12-24", "2026-12-25", "2026-12-26", "2027-01-01"] },
+  "beforeYouCome": [
+    { "question": "Плащане с карта?", "answer": "Не, носи пари в брой." },
+    { "question": "Без час?", "answer": "Може." },
+    { "question": "С кола?", "answer": "В района се паркира свободно." }
+  ],
   "google": { "rating": "5,0", "count": 31, "asOf": "2026-12-23" },
   "social": { "facebook": null, "instagram": null },
   "barbers": [

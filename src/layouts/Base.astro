@@ -47,6 +47,15 @@ const business = {
     opens: site.hours.opens,
     closes: site.hours.closes,
   },
+  specialOpeningHoursSpecification: site.hours.closedDates.length
+    ? site.hours.closedDates.map((date) => ({
+        '@type': 'OpeningHoursSpecification',
+        validFrom: date,
+        validThrough: date,
+        opens: '00:00',
+        closes: '00:00',
+      }))
+    : undefined,
   priceRange,
   currenciesAccepted: 'EUR',
   makesOffer: working.flatMap((b) =>

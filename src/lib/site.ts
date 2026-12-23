@@ -37,6 +37,7 @@ const barbers: Barber[] = (raw.barbers as Barber[]).map((b) => ({
 export const site = {
   ...raw,
   barbers,
+  hours: { ...raw.hours, closedDates: raw.hours.closedDates as string[] },
   photos: raw.photos as Photo[],
   social: { facebook: clean(raw.social.facebook), instagram: clean(raw.social.instagram) },
 };
