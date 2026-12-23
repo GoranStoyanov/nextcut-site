@@ -122,6 +122,10 @@ After launch: add the domain to Google Search Console and submit `sitemap.xml`, 
 
 ## GitHub Pages
 
-The GitHub Pages terms do not allow an online business, so use it for previews only.
+This is where <https://nextcutbyplamen.com> runs now.
 
-`.github/workflows/pages.yml` publishes the site on every push to `main`. The build has no `SITE_URL`, so it is hidden from Google, but it does have a sharing picture. The repository needs Settings, Pages, Source: GitHub Actions.
+`.github/workflows/pages.yml` publishes the site on every push to `main`, with `SITE_URL` set to the domain. The repository needs Settings, Pages, Source: GitHub Actions, and the domain under Custom domain.
+
+DNS is at Porkbun: `ALIAS` for the root and `CNAME` for `www`, both to `goranstoyanov.github.io`.
+
+The GitHub Pages terms do not allow hosting an online business. A page that only links to a booking calendar is a grey area, so Cloudflare Pages (above) is the safer long-term home.

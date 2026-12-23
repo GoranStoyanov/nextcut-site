@@ -1,4 +1,4 @@
-# Preview on GitHub Pages. There is no SITE_URL, so the site is hidden from Google.
+# The real site, on GitHub Pages with its own domain. The domain itself is set in the repository settings, under Pages.
 name: Pages
 on:
   push:
@@ -26,8 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          PREVIEW_URL: https://${{ github.repository_owner }}.github.io
-          BASE_PATH: /${{ github.event.repository.name }}
+          SITE_URL: https://nextcutbyplamen.com
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

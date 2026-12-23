@@ -25,7 +25,7 @@ Taken from Google and from his cal.com on 23 December 2026.
 - [ ] Consent from the clients who can be seen
 
 ## Before launch
-- [ ] Domain
+- [x] Domain: nextcutbyplamen.com, at Porkbun, paid until 23 December 2027
 - [ ] Hosting: Cloudflare Pages (recommended, free) or GitHub Pages, whose terms do not allow an online business
 - [x] Facebook and Instagram links
 - [ ] In cal.com, for each service: set the interface language to Bulgarian
