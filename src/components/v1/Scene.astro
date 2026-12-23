@@ -22,15 +22,17 @@ type Strip = keyof typeof WIDTH;
 
 // The blocks behind are made of vertical strips: p bare wall, w wall with windows, b coloured balconies.
 // lit: which windows glow at night, as "floor-strip" (from the top, from the left).
-const blocks: { x: number; floors: number; strips: string; tint: string; lit: string[] }[] = [
+// star and santa: Christmas only, how far from the left edge of the block.
+// party and neon: a whole balcony at night, with people dancing or a teenager at the computer. Only on b strips.
+const blocks: { x: number; floors: number; strips: string; tint: string; lit: string[]; party?: string; neon?: string; star?: number; santa?: number }[] = [
   { x: -1500, floors: 11, strips: 'wbwbwb', tint: 'sage', lit: ['1-1', '3-4', '6-2', '4-0'] },
-  { x: -1010, floors: 8, strips: 'pbwbp', tint: 'sand', lit: ['0-1', '2-3', '5-2'] },
+  { x: -1010, floors: 8, strips: 'pbwbp', tint: 'sand', lit: ['0-1', '5-2'], party: '2-3', star: 260 },
   { x: -690, floors: 12, strips: 'pwbwb', tint: 'lime', lit: ['1-2', '3-1', '5-4', '0-3', '8-2'] },
   { x: -320, floors: 10, strips: 'bwp', tint: 'sage', lit: ['0-0', '1-1'] },
-  { x: 90, floors: 12, strips: 'pwbwp', tint: 'sand', lit: ['1-2', '2-1', '0-3', '3-2'] },
-  { x: 440, floors: 10, strips: 'bw', tint: 'sage', lit: ['1-0', '3-1', '6-0'] },
-  { x: 620, floors: 11, strips: 'pwbwbp', tint: 'lime', lit: ['1-2', '3-4', '5-1', '6-3', '2-3'] },
-  { x: 1000, floors: 8, strips: 'wbwp', tint: 'sand', lit: ['0-1', '2-0', '4-2'] },
+  { x: 90, floors: 12, strips: 'pwbwp', tint: 'sand', lit: ['2-1', '0-3', '3-2'], party: '1-2', santa: 267 },
+  { x: 440, floors: 10, strips: 'bw', tint: 'sage', lit: ['3-1', '6-0'], neon: '0-0', star: 44 },
+  { x: 620, floors: 11, strips: 'pwbwbp', tint: 'lime', lit: ['1-2', '5-1', '6-3', '2-3'], party: '4-4' },
+  { x: 1000, floors: 8, strips: 'wbwp', tint: 'sand', lit: ['0-1', '2-0', '4-2'], star: 110 },
   { x: 1270, floors: 12, strips: 'bwbw', tint: 'sage', lit: ['2-0', '4-2', '5-3'] },
 ];
 
@@ -57,7 +59,31 @@ const drawn = blocks.map((b) => {
       time: 11 + ((floor * 5 + n * 3) % 9),
     };
   });
-  return { ...b, h, w: at, strips, lit };
+  const room = (key?: string) => {
+    if (!key) return null;
+    const [floor, n] = key.split('-').map(Number);
+    return `translate(${strips[n].x + 6} ${14 + floor * FLOOR + 7})`;
+  };
+  // Christmas lights: along the roof and over some of the balconies, hanging in loops, a bulb every 12 units.
+  const bulbs = { near: ['', '', '', ''], behindName: ['', '', '', ''] };
+  const wire = { near: '', behindName: '' };
+  const hang = (x: number, y: number, w: number, loops: number, first: number) => {
+    const loop = w / loops;
+    const side = b.x + x < -90 && y - h < -400 ? 'behindName' : 'near';
+    wire[side] += `M${x} ${y}` + `q${loop / 2} 16 ${loop} 0`.repeat(loops);
+    const n = Math.round(w / 12);
+    for (let k = 0; k <= n; k++) {
+      const u = ((k / n) * loops) % 1;
+      bulbs[side][(k + first) % 4] += `M${Math.round(x + (k / n) * w)} ${Math.round(y + 32 * u * (1 - u) + 2)}h0`;
+    }
+  };
+  hang(0, 1, at, Math.round(at / 48), 0);
+  strips.forEach((s, n) => {
+    if (s.kind !== 'b') return;
+    for (let floor = 0; floor < b.floors - 2; floor++)
+      if ((floor * 2 + n + b.floors) % 5 < 2) hang(s.x + 2, 14 + floor * FLOOR + 30, s.w - 4, 2, floor + n);
+  });
+  return { ...b, h, w: at, strips, lit, wire, bulbs, party: room(b.party), neon: room(b.neon) };
 });
 
 // Bits and pieces on the shelves: b bottle, j jar, m clipper, c brush, t striped barber's tin.
@@ -87,12 +113,24 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
         <stop offset="0" stop-color="#FFE9B0" stop-opacity=".6"></stop>
         <stop offset="1" stop-color="#FFE9B0" stop-opacity="0"></stop>
       </radialGradient>
+      <linearGradient id="neon">
+        <stop offset="0" stop-color="#FF2FB9"></stop>
+        <stop offset=".55" stop-color="#7A2BFF"></stop>
+        <stop offset="1" stop-color="#18B8FF"></stop>
+      </linearGradient>
+      <linearGradient id="neon-2">
+        <stop offset="0" stop-color="#2B6BFF"></stop>
+        <stop offset=".5" stop-color="#C22BFF"></stop>
+        <stop offset="1" stop-color="#FF2F8E"></stop>
+      </linearGradient>
       <linearGradient id="metal" x1="0" x2="0" y1="0" y2="1">
         <stop offset="0" class="metal-1"></stop>
         <stop offset="1" class="metal-2"></stop>
       </linearGradient>
       <clipPath id="panes"><path d="M-250-350h215v272h-215zM-20-350h490v320h-490z"></path></clipPath>
       <clipPath id="logo-band"><path d="M-20-196h490v108h-490z"></path></clipPath>
+      <clipPath id="balcony"><path d="M0 0h84v19h-84z"></path></clipPath>
+      <clipPath id="glass"><path d="M68-302h80v120h-80z"></path></clipPath>
       <clipPath id="tv"><path d="M-198-306h100v52h-100z"></path></clipPath>
       <clipPath id="porch"><path d="M-372-392h114v356h-114z"></path></clipPath>
 
@@ -155,6 +193,72 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
               style={`animation-delay:${w.delay}s;animation-duration:${w.time}s`}
             />
           ))}
+          {b.party && (
+            <g class="night party" transform={b.party} style={`--late:${-(i * 0.7) % 2.4}s`}>
+              <path class="light glow" d="M-6-6h96v27h-96z" />
+              <g clip-path="url(#balcony)">
+              <path class="light" d="M0 0h84v19h-84z" />
+              <path class="beam" d="M42 2l-30 17h14zM42 2l22 17h12z" />
+              <circle cx="42" cy="3" r="2.6" fill="#F1F1EC" />
+              {[8, 21, 33, 50, 63, 76].map((x, n) => (
+                <path
+                  class="dancer"
+                  style={`animation-delay:${-(n * 0.37)}s`}
+                  d={`M${x - 2.6} 8a2.6 2.6 0 0 1 5.2 0a2.6 2.6 0 0 1-5.2 0zM${x - 4} 24v-10q0-3 4-3t4 3v10z${n % 2 ? `M${x + 2.6} 13l3-8 1.6.6-2.6 9z` : `M${x - 2.6} 13l-3-8-1.6.6 2.6 9z`}`}
+                />
+              ))}
+              </g>
+              <path class="sash" d="M28 0v19M56 0v19" />
+            </g>
+          )}
+          {b.neon && (
+            <g class="night neon" transform={b.neon}>
+              <path class="haze" d="M-6-6h96v27h-96z" />
+              <path d="M0 0h84v19h-84z" fill="url(#neon)" />
+              <path class="shift" d="M0 0h84v19h-84z" fill="url(#neon-2)" />
+              <path d="M0 0h84v1.8h-84z" fill="#FFB8F2" />
+              {/* the computer is on the left, the right side is off the edge on phones */}
+              <g transform="translate(84) scale(-1 1)">
+              <path d="M5 5h7v8h-7zM15 4h6v6h-6z" fill="#2A0B4A" />
+              <path d="M7 7h3v3h-3zM17 6h2v2h-2z" fill="#6BF3FF" />
+              <path d="M60 5h15v9h-15zM66 14h3v5h-3z" fill="#120A26" />
+              <path class="screen" d="M61 6h13v7h-13z" />
+              <path d="M42 9a4 4 0 0 1 8 0a4 4 0 0 1-8 0zM39 19q0-6 7-6t7 6z" fill="#120A26" />
+              <path d="M41.5 9a4.5 4.5 0 0 1 9 0" fill="none" stroke="#6BF3FF" stroke-width="1.2" />
+              </g>
+              <path class="sash" d="M28 0v19M56 0v19" />
+            </g>
+          )}
+          {(['near', 'behindName'] as const).map((side) => b.wire[side] && (
+            <g class:list={['christmas', side]}>
+              <path class="wire" d={b.wire[side]} />
+              {b.bulbs[side].map((d, n) => <path class={`bulbs c${n}`} d={d} />)}
+            </g>
+          ))}
+          {b.star && (
+            <g class="christmas" transform={`translate(${b.star} -6)`}>
+              <path d="M-1.5 0v-12h3v12z" fill="#6B6F6C" />
+              <path class="star" d="M0-34l3.5 8 8.5 1-6.5 5.5 2 8.5-7.5-4.5-7.5 4.5 2-8.5-6.5-5.5 8.5-1z" />
+            </g>
+          )}
+          {b.santa && (
+            <g class="christmas climber" transform={`translate(${b.santa} 0)`}>
+              <g class="swing">
+                <path d="M0-24v190" stroke="#C9B48A" stroke-width="2" />
+                <path d="M-3 78L0 60M4 80L1 66" stroke="#C4182B" stroke-width="5" stroke-linecap="round" />
+                <path d="M3 84q12 0 12 13t-11 13z" fill="#8A5A34" />
+                <path d="M-8 84q0-8 8-8t8 8v22h-16z" fill="#D7263A" />
+                <path d="M-8 96h16v3.5h-16z" fill="#17191C" />
+                <path d="M-8 104h16v4h-16z" fill="#F1F1EC" />
+                <path d="M-6 108h5v9h-5zM1 108h5v6h-5z" fill="#A81C2C" />
+                <path d="M-7 116h6v5h-6zM1 113h6v5h-6z" fill="#17191C" />
+                <path d="M-6 74q0-8 6-8t6 8v3h-12z" fill="#D7263A" />
+                <path d="M-7 75h14v4h-14z" fill="#F1F1EC" />
+                <path d="M5 70l5 7-3 1-4-6z" fill="#D7263A" />
+                <circle cx="9" cy="79" r="2.6" fill="#F1F1EC" />
+              </g>
+            </g>
+          )}
         </g>
       ))
     }
@@ -189,6 +293,27 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
     <circle class="night" cx="-420" cy="-384" r="70" fill="url(#halo)"></circle>
     <path class="bulb" d="M-436-390h32v5q-16 7-32 0z"></path>
     <path class="deck" d="M-532-36h274v8h-274z"></path>
+    {/* the Christmas tree on the porch, with presents */}
+    <g class="christmas" transform="translate(-456 -36)">
+      <circle class="night" cx="0" cy="-85" r="105" fill="url(#halo)" opacity=".5"></circle>
+      <path d="M-5-32h10v16h-10z" fill="#5C3521"></path>
+      <path d="M-15-20h30l-4 20h-22z" fill="#A81C2C"></path>
+      <path d="M-17-22h34v6h-34z" fill="#D7263A"></path>
+      <path d="M0-102l46 74q-46 12-92 0z" fill="#1F6B3A"></path>
+      <path d="M0-134l37 62q-37 11-74 0z" fill="#27804A"></path>
+      <path d="M0-162l27 50q-27 9-54 0z" fill="#2F9458"></path>
+      <path d="M-19-118q22 6 36-12M-28-80q34 8 54-14M-37-38q46 10 70-18" fill="none" stroke="#FFE08A" stroke-width="2.5"></path>
+      <path class="bulbs c0" d="M-8-136h0M22-86h0M-14-62h0M34-34h0"></path>
+      <path class="bulbs c1" d="M14-116h0M-26-76h0M6-80h0M-38-32h0M12-50h0"></path>
+      <path class="bulbs c2" d="M-18-114h0M10-98h0M27-58h0M-4-32h0"></path>
+      <path class="bulbs c3" d="M3-148h0M-12-94h0M-27-50h0M16-30h0"></path>
+      <path class="star" d="M0-183l4.5 9.5 10.5 1.3-7.7 7.2 2 10.4-9.3-5-9.3 5 2-10.4-7.7-7.2 10.5-1.3z"></path>
+      <path d="M22-19h25v19h-25z" fill="#2F6FB0"></path>
+      <path d="M32.5-19h4v19h-4zM22-12h25v4h-25z" fill="#F1F1EC"></path>
+      <path d="M34.5-19q-9-9-10-2 0 3 10 2 9-9 10-2 0 3-10 2" fill="#F1F1EC"></path>
+      <path d="M-45-14h21v14h-21z" fill="#E5A823"></path>
+      <path d="M-36.5-14h4v14h-4z" fill="#C4182B"></path>
+    </g>
     <path class="rail post" d="M-524-34v-358"></path>
 
     {/* the front wall */}
@@ -289,6 +414,12 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
         <path d="M86-275h3M97-275h3" stroke="#2B211B" stroke-width="1.8"></path>
         <path d="M93-275l-1 6h3" fill="none" stroke="#A9734F" stroke-width="1.3"></path>
 
+        <g class="christmas" clip-path="url(#glass)">
+          <path d="M79-289q2-22 16-22 14 2 18 24l-5 2-4-6z" fill="#D7263A"></path>
+          <path d="M78-293q15-5 30 0v7q-15-5-30 0z" fill="#F1F1EC"></path>
+          <circle cx="111" cy="-283" r="4" fill="#F1F1EC"></circle>
+        </g>
+
         <g transform="translate(5 -10)">
         <path d="M110-172v-10q0-42 18-46 16 4 17 46z" fill="#F1F1EC"></path>
         <path d="M115-256h3v7h-3zM138-256h3v7h-3z" fill="#D9A27C"></path>
@@ -348,6 +479,12 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
           <path d="M26-266q-1-21 16-21t16 21l-2 14q-4 9-14 9t-14-9z" fill="#CB926C"></path>
           <path d="M26-264q-2-24 16-24t16 24l-3 14H29z" fill="#7A6E64"></path>
           <path d="M27-272q1-17 15-17t15 17q-3 9-15 9t-15-9z" fill="#3A332E"></path>
+          <g class="christmas">
+            <path d="M25-276q2-28 18-31 16 1 23 28l-6 5h-34z" fill="#D7263A"></path>
+            <path d="M54-285q3-8-2-14" fill="none" stroke="#A81C2C" stroke-width="1.5"></path>
+            <path d="M23-280q19 6 38 0v9q-19 6-38 0z" fill="#F1F1EC"></path>
+            <circle cx="64" cy="-275" r="5" fill="#F1F1EC"></circle>
+          </g>
         </g>
         <g class="arm">
           <path d="M77-214l16 18 24-14" fill="none" stroke="#CB926C" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"></path>
@@ -564,6 +701,24 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
   .ledge { fill: var(--joint); }
   .win { fill: var(--win); }
   .on { fill: var(--win-on); }
+  .christmas { display: none; }
+  :global(html[data-christmas]) .christmas { display: inline; }
+  .wire { fill: none; stroke: #0f1a14; stroke-width: 1.2; }
+  .bulbs { fill: none; stroke-width: 6; stroke-linecap: round; }
+  .c0 { stroke: #ff4b3e; }
+  .c1 { stroke: #ffd84a; }
+  .c2 { stroke: #3ddc84; }
+  .c3 { stroke: #4fb4ff; }
+  .star { fill: #ffd84a; }
+  .swing { transform: translateY(16px); }
+  .light { fill: #ff3d8b; }
+  .glow { opacity: 0.22; }
+  .beam { fill: #fff; opacity: 0.35; }
+  .dancer { fill: #140c1f; }
+  .party, .neon { --sash: #14181b; }
+  .haze { fill: #a03bff; opacity: 0.25; }
+  .shift { opacity: 0; }
+  .screen { fill: #8ff6ff; }
   .sash { fill: none; stroke: var(--sash); stroke-width: 2; }
   .slab { fill: var(--slab); }
   .ac { fill: var(--ac); }
@@ -608,6 +763,20 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
 
   @media (prefers-reduced-motion: no-preference) {
     .on { animation: blink 14s steps(1) infinite; }
+    .bulbs { animation: twinkle 2.8s ease-in-out infinite; }
+    .c1 { animation-delay: -0.7s; }
+    .c2 { animation-delay: -1.4s; }
+    .c3 { animation-delay: -2.1s; }
+    .star { animation: twinkle 3.6s ease-in-out infinite; }
+    .swing { animation: climb 5s ease-in-out infinite; }
+    .light { animation: disco 3.2s var(--late, 0s) infinite; }
+    .beam {
+      transform-origin: 42px 2px;
+      animation: sweep 2.4s var(--late, 0s) ease-in-out infinite alternate;
+    }
+    .dancer { animation: dance 0.46s ease-in-out infinite alternate; }
+    .shift { animation: glide 7s ease-in-out infinite alternate; }
+    .screen { animation: play 5s steps(1) infinite; }
     .cloud { animation: drift 90s linear infinite alternate; }
     .arm {
       transform-origin: 71px -226px;
@@ -641,10 +810,35 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
   @container (max-height: 235px) {
     .on.high { fill: var(--win); animation: none; }
   }
+  /* wide and low: the name lies over the blocks on the left, so no lights behind it */
+  @container (max-width: 1099px) and (min-aspect-ratio: 3/2) {
+    .behindName { visibility: hidden; }
+  }
   @keyframes blink {
     0%, 62% { fill: var(--win-on); }
     63%, 88% { fill: var(--win); }
     89%, 100% { fill: var(--win-on); }
+  }
+  @keyframes twinkle { 50% { opacity: 0.55; } }
+  @keyframes climb {
+    0%, 100% { transform: translateY(20px) rotate(-2deg); }
+    50% { transform: translateY(12px) rotate(2deg); }
+  }
+  @keyframes disco {
+    0%, 18%, 100% { fill: #ff3d8b; }
+    25%, 43% { fill: #ffb52e; }
+    50%, 68% { fill: #37e08a; }
+    75%, 93% { fill: #4b7bff; }
+  }
+  @keyframes sweep { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+  @keyframes dance { from { transform: translateY(1.5px); } to { transform: translateY(-2px); } }
+  @keyframes glide { to { opacity: 1; } }
+  @keyframes play {
+    0%, 100% { fill: #8ff6ff; }
+    22% { fill: #d9ffe0; }
+    37% { fill: #7fb0ff; }
+    64% { fill: #ffd2f4; }
+    80% { fill: #8ff6ff; }
   }
   @keyframes match {
     0%, 100% { transform: none; }

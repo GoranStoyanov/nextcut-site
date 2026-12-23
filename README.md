@@ -55,6 +55,10 @@ A value that is `null` or starts with `TODO` does not appear on the site.
 
 An Easter egg: the programme changes with the clock in Varna, and the clock on the wall shows the right time. The timetable is `programmes`, at the end of `src/lib/tv.ts`: change `from` to move a programme, or write a new `draw` function on a grid of 50 x 26 blocks.
 
+## Christmas decorations
+
+`christmas.lastDay` in `site.json` is the last day in Varna with lights on the blocks, a tree on the porch and a Santa hat on Plamen. After it they disappear by themselves. For next Christmas, write the new date there in early December.
+
 ## Days off
 
 Add the date to `closedDates` under `hours` in `site.json`, for example `"closedDates": ["2027-01-01"]`. That day the site says it is closed and Google gets the same information. Close the day in cal.com separately.

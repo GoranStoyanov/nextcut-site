@@ -2,12 +2,14 @@
 /**
  * Day or night, from the current height of the sun above the barbershop,
  * no matter where the phone is. Placed before the scene so there is no flicker.
+ * The Christmas decorations go the same way: up to and including the last day in Varna, then they are gone.
  */
 import { site } from '../../lib/site';
 const { lat, lng } = site.geo;
+const { lastDay } = site.christmas;
 ---
 
-<script is:inline define:vars={{ lat, lng }}>
+<script is:inline define:vars={{ lat, lng, lastDay }}>
   (() => {
     const r = Math.PI / 180;
     const d = Date.now() / 864e5 - 10957.5; // days since 1 Jan 2000, 12:00 UTC
@@ -21,5 +23,8 @@ const { lat, lng } = site.geo;
       Math.sin(lat * r) * Math.sin(dec) + Math.cos(lat * r) * Math.cos(dec) * Math.cos(h),
     );
     document.documentElement.dataset.time = height > -0.015 ? 'day' : 'night';
+    // sv-SE writes dates as 2027-01-04
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Sofia' });
+    document.documentElement.toggleAttribute('data-christmas', today <= lastDay);
   })();
 </script>
