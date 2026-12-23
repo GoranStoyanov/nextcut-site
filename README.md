@@ -28,7 +28,7 @@ The price in cal.com is separate and is changed there.
 
 ## Adding the second barber
 
-Fabian's name is already in. In `site.json`, fill in the rest of the entry with `"id": "fabian"`:
+Fabian's name, prices and calendar are already in. What is missing is a sentence about him and a portrait. In `site.json`, that is the entry with `"id": "fabian"`:
 
 ```json
 {
@@ -37,7 +37,7 @@ Fabian's name is already in. In `site.json`, fill in the rest of the entry with 
   "surname": "Милков",
   "bio": "Едно изречение за него",
   "photo": null,
-  "calUser": "his-cal.com-username",
+  "calUser": "plamen-next-cut-put5wn",
   "services": [
     { "name": "Коса", "minutes": 45, "price": 15 }
   ]

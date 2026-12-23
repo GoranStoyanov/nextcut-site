@@ -216,7 +216,7 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
       <path d="M-240-168q0-10 10-10h120q10 0 10 10v50h-140z" fill="#33363B"></path>
       <path d="M-170-178v44" stroke="#1F2125" stroke-width="2"></path>
       <path d="M-232-134h124v24h-124z" fill="#3D4147"></path>
-      <path d="M-248-142q0-9 9-9t9 9v58h-18zM-110-142q0-9 9-9t9 9v58h-18zM-232-110h124v26h-124z" fill="#26282C"></path>
+      <path d="M-248-142q0-9 9-9t9 9v82h-18zM-110-142q0-9 9-9t9 9v82h-18zM-232-110h124v50h-124z" fill="#26282C"></path>
       <path d="M-226-160l22-5 5 28-24 3z" fill="#E5A823"></path>
       <path d="M-138-163l22 4-4 27-22-3z" fill="#5BB8AE"></path>
       <path d="M-88-112h52v5h-52zM-64-107h5v40h-5z" fill="#5C3521"></path>
@@ -224,12 +224,12 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
       <path d="M-84-115h22v3h-22zM-82-118h20v3h-20z" fill="#C4472F"></path>
 
       {/* Plamen's wall: wood, mirror, shelves, counter with a sink */}
-      <path d="M16-316h182v282H16z" fill="#7B4B31"></path>
+      <path d="M16-316h182v266H16z" fill="#7B4B31"></path>
       <path d="M16-290h182M16-256h182M16-222h182M16-188h182" fill="none" stroke="#6B3F28" stroke-width="2"></path>
       <path d="M10-324h194v12H10z" fill="#5C3521"></path>
       <path d="M62-308h92v132H62z" fill="#5C3521"></path>
       <path class="mirror" d="M68-302h80v120H68z"></path>
-      <path d="M12-128h190v94H12z" fill="#66402A"></path>
+      <path d="M12-128h190v78H12z" fill="#66402A"></path>
       <path d="M8-136h198v10H8z" fill="#1B1512"></path>
       <path d="M150-104h44M150-78h44" fill="none" stroke="#2A1A12" stroke-width="3"></path>
       <path d="M208-290h52v4h-52zM208-250h52v4h-52z" fill="#5C3521"></path>
@@ -307,6 +307,12 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
         </g>
       ))}
 
+      {/* shadows on the floor: everyone stands on the same line, y = -35 */}
+      <g class="feet">
+        <ellipse cx="21" cy="-35" rx="32" ry="4"></ellipse><ellipse cx="108" cy="-34" rx="50" ry="4"></ellipse>
+        <ellipse cx="287" cy="-35" rx="30" ry="4"></ellipse><ellipse cx="368" cy="-35" rx="50" ry="4"></ellipse>
+      </g>
+
       {/* the child in the chair, back to us, on a booster seat */}
       <path d="M66-40h84v7H66zM101-76h14v38h-14z" fill="#2A2D31"></path>
       <path d="M72-100q-2-96 26-108h20q28 12 26 108z" fill="#F1F1EC"></path>
@@ -323,10 +329,10 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
 
       {/* Plamen, back to us */}
       <g class="plamen" transform="translate(-22 -10)">
-        <path d="M20-84h18l-1 44H22zM46-84h18l-2 44H47z" fill="#C08863"></path>
-        <path d="M49-66l12 3M49-60l12 3M49-54l12 3" stroke="#4A4540" stroke-width="3"></path>
-        <path d="M18-44h22v10H18zM45-44h22v10H45z" fill="#1D2638"></path>
-        <path d="M14-128h56l-2 48H45l-3-16-3 16H16z" fill="#55799B"></path>
+        <path d="M20-84h18l-1 53H22zM46-84h18l-2 53H47z" fill="#C08863"></path>
+        <path d="M49-62l12 3M49-56l12 3M49-50l12 3" stroke="#4A4540" stroke-width="3"></path>
+        <path d="M18-35h22v10H18zM45-35h22v10H45z" fill="#1D2638"></path>
+        <path d="M14-128h56l-2 51H45l-3-19-3 19H16z" fill="#55799B"></path>
         <path d="M13-226l-13 38 12 32" fill="none" stroke="#CB926C" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"></path>
         <path d="M34-252h16v18H34z" fill="#A9734F"></path>
         <path d="M6-222q6-14 26-18h20q20 4 26 18l5 14-13 6-4 82H18l-4-82-13-6z" fill="#73746F"></path>
@@ -438,6 +444,9 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
 </div>
 
 <style>
+  .feet {
+    fill: rgb(0 0 0 / 0.28);
+  }
   .scene {
     /* 560 units high, but at least 1070 must fit across */
     --s: max(min(100cqh / 560, 100cqw / 1070), 100cqw / 2950);

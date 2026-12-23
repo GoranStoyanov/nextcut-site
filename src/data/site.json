@@ -14,7 +14,7 @@
     { "question": "С кола?", "answer": "В района се паркира свободно." }
   ],
   "google": { "rating": "5,0", "count": 31, "asOf": "2026-12-23" },
-  "social": { "facebook": null, "instagram": null },
+  "social": { "facebook": "https://www.facebook.com/nextcutbyplamen", "instagram": "https://www.instagram.com/nextcutbyplamen" },
   "barbers": [
     {
       "id": "plamen",
@@ -34,10 +34,10 @@
       "surname": "Милков",
       "bio": null,
       "photo": null,
-      "calUser": null,
+      "calUser": "plamen-next-cut-put5wn",
       "services": [
-        { "name": "Коса", "minutes": 45, "price": 15 },
-        { "name": "Комбо", "note": "коса и брада", "minutes": 60, "price": 20 }
+        { "name": "Коса", "minutes": 45, "price": 15, "calLink": "plamen-next-cut-put5wn/коса" },
+        { "name": "Комбо", "note": "коса и брада", "minutes": 60, "price": 20, "calLink": "plamen-next-cut-put5wn/комбо-коса-брада" }
       ]
     }
   ],

@@ -2,7 +2,9 @@
 
 ## For the second barber
 - [x] Name: Фабиан Милков
-- [ ] cal.com link
+- [x] cal.com link: `plamen-next-cut-put5wn`
+- [ ] 24, 25, 26 December and 1 January are open for booking in his cal.com. Close them, the shop is off.
+- [ ] His cal.com profile is called "Barber Next Cut". Put his name there, so clients see who they are booking.
 - [x] Prices: same as Plamen's (haircut 15 €, combo 20 €)
 - [ ] One sentence about him and a portrait
 
@@ -25,7 +27,7 @@ Taken from Google and from his cal.com on 23 December 2026.
 ## Before launch
 - [ ] Domain
 - [ ] Hosting: Cloudflare Pages (recommended, free) or GitHub Pages, whose terms do not allow an online business
-- [ ] Facebook and Instagram links
+- [x] Facebook and Instagram links
 - [ ] In cal.com, for each service: set the interface language to Bulgarian
 - [ ] Access to the service behind the QR code: the two booking links become one link to the site
 - [ ] In the Google profile, change the link from cal.com to the site
