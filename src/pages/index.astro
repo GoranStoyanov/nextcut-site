@@ -34,14 +34,7 @@ const description = `${site.headline.join(' ')} Бръснарница във ${
     <div class="shop">
       <Scene />
       <div class="top wrap">
-        <div class="brand">
-          {/* Under 80 px the lettering in the logo is unreadable, so only the face is used, with the name beside it. */}
-          <picture>
-            <source media="(min-width: 1100px) and (min-aspect-ratio: 3/2) and (min-height: 600px)" srcset={asset('logo/logo-badge.svg')} />
-            <img src={asset('logo/icon.svg')} alt={site.name} width="40" height="40" />
-          </picture>
-          <span class="wordmark" aria-hidden="true">{site.shortName}</span>
-        </div>
+        <img class="brand" src={asset('logo/logo-badge.svg')} alt={site.name} width="96" height="96" />
         <button class="sky" type="button" aria-label="Смени деня и нощта"><i></i></button>
       </div>
     </div>

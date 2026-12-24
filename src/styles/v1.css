@@ -155,42 +155,14 @@ a {
   position: relative;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  align-items: start;
   min-height: 48px;
+  padding-top: 8px;
 }
-[data-time='day'] .top {
-  color: var(--black);
-}
+/* The same badge as in og.png. Smaller on short screens, where the roof of the shop is close to the top. */
 .brand {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.brand picture {
-  flex: none;
-  display: block;
-}
-.brand img {
-  display: block;
-  width: 40px;
-  height: 40px;
-}
-.wordmark {
-  font: 900 28px/1 var(--display);
-  white-space: nowrap;
-  text-transform: uppercase;
-}
-@media (max-width: 350px) {
-  .brand {
-    gap: 6px;
-  }
-  .brand img {
-    width: 36px;
-    height: 36px;
-  }
-  .wordmark {
-    font-size: 24px;
-  }
+  width: clamp(64px, 12vh, 96px);
+  height: auto;
 }
 /* Sun or moon. It is a button: switches day and night. */
 .sky {
@@ -326,10 +298,6 @@ a {
 @media (min-width: 700px) {
   .top {
     min-height: 64px;
-    font-size: 18px;
-  }
-  .wordmark {
-    font-size: 36px;
   }
   .cta {
     gap: 32px;
@@ -345,18 +313,13 @@ a {
   }
 }
 
-/* Wide screen: there is room for the full logo beside the shop */
+/* Wide screen: there is room for a bigger logo beside the shop */
 @media (min-width: 1100px) and (min-aspect-ratio: 3/2) and (min-height: 600px) {
   .top {
-    align-items: start;
     padding-top: 20px;
   }
-  .brand img {
+  .brand {
     width: clamp(112px, 10vw, 180px);
-    height: auto;
-  }
-  .brand .wordmark {
-    display: none;
   }
 }
 
