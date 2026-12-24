@@ -13,9 +13,9 @@ One-page site for a barbershop in Varna with two barbers. Most people arrive fro
 - `public/logo/`: the logo as SVG.
   - `logo.svg` black, for a light or frosted background
   - `logo-on-dark.svg` for a dark background
-  - `logo-badge.svg` black on a white circle
+  - `logo-badge.svg` black on a white circle. In the header at every size, the same as in `og.png`
   - `logo-current.svg` takes its colour from `currentColor`, only when inlined in the HTML
-  - `icon.svg` just the face, for the favicon and anything under 80 px, where the lettering is unreadable
+  - `icon.svg` just the face, for the favicon and other icon sizes, where the lettering is unreadable
 - `public/fonts/`: Sofia Sans Extra Condensed (headings) and Sofia Sans (text), variable, 1 to 1000.
 - `docs/skici.png`: sketches of the three designs. A direction, not a blueprint.
 - `prompts/`: one task per design.
