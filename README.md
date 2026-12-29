@@ -55,6 +55,17 @@ A value that is `null` or starts with `TODO` does not appear on the site.
 
 An Easter egg: the programme changes with the clock in Varna, and the clock on the wall shows the right time. The timetable is `programmes`, at the end of `src/lib/tv.ts`: change `from` to move a programme, or write a new `draw` function on a grid of 50 x 26 blocks.
 
+## Who is in the shop
+
+Clients come and go by the clock in Varna, a different order every day. A haircut and a combo take as long as `minutes` in `site.json`, between `opens` and `closes`. When the time is up the client leaves, the barber sweeps and the next one comes in. They are made up and have nothing to do with the real bookings.
+
+- `src/lib/shop-art.ts`: how the clients, the barbers and the chairs look. A new client is one line in `CLIENTS`.
+- `src/lib/shop-moves.ts`: the movements: clippers, scissors, washing, shaving, sweeping, cologne, the hand mirror and so on.
+- `src/lib/shop-day.ts`: the order of the clients, and what is done at which stage of the appointment.
+- `src/scripts/shop.ts`: draws it. It stops off screen, and with reduced motion it is a still picture.
+
+Without JavaScript the people drawn in `Scene.astro` stay.
+
 ## Christmas decorations
 
 `christmas.lastDay` in `site.json` is the last day in Varna with lights on the blocks, a tree on the porch and a Santa hat on Plamen. After it they disappear by themselves. For next Christmas, write the new date there in early December.
