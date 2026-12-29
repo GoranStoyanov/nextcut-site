@@ -30,9 +30,6 @@ function paint() {
     hand('minute').setAttribute('transform', `rotate(${m * 6} 410 -288)`);
   }
   programmeAt(minutes).draw(block, calm.matches ? 3 : (now / 1000) % 3600, minutes);
-  // the reflection of the shop window crosses the corner of the screen
-  ctx.fillStyle = 'rgb(255 255 255 / 0.09)';
-  for (let y = 0; y < TV.h; y++) ctx.fillRect(0, y, 17 - Math.floor(y / 3), 1);
 }
 
 // Safari snaps the canvas to whole pixels, so the match drawn underneath would show along the edge.

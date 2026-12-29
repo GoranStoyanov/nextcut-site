@@ -7,6 +7,10 @@
  * their faces are in the mirror; Fabian (curls, fade) trims the beard of a client who faces east.
  * The heads are above the film so they can be seen.
  *
+ * That is the shop without JavaScript. With it, src/scripts/shop.ts takes away everything marked "people" or "still"
+ * and draws in the "live-" groups: clients who change by the clock, and barbers who move around.
+ * The scene is two SVGs on top of each other, with the TV between them, so people can walk in front of it.
+ *
  * Outside opening hours (html[data-closed]) everything marked "people" is gone and a sign hangs in the window.
  *
  * Day and night are only colours: html[data-time="day"] changes the variables below.
@@ -15,8 +19,13 @@
  * Coordinates: y = 0 is the ground, up is negative. The scale is worked out from the size of
  * the frame, so the whole shop is always visible.
  */
-import { asset } from '../../lib/site';
+import { asset, site, working } from '../../lib/site';
 import { TV } from '../../lib/tv';
+
+// For src/scripts/shop.ts: the shortest service is the haircut, the longest is hair and beard.
+const inMinutes = (time: string) => time.split(':').reduce((h, m) => h * 60 + Number(m), 0);
+const minutes = working.flatMap((b) => b.services.map((s) => s.minutes));
+const day = { opens: inMinutes(site.hours.opens), closes: inMinutes(site.hours.closes), hair: Math.min(...minutes), combo: Math.max(...minutes) };
 
 const FLOOR = 46;
 const WIDTH = { p: 34, w: 60, b: 96 };
@@ -96,7 +105,7 @@ const shelves: { x: number; y: number; w: number; things: Thing[] }[] = [
   { x: 154, y: -196, w: 40, things: [['j', 157, '#2F4FA3'], ['j', 169, '#6B3FA0'], ['j', 181, '#2F4FA3']] },
   { x: 20, y: -278, w: 40, things: [['b', 40, '#17191C'], ['j', 48, '#2F7F86']] },
   { x: 208, y: -290, w: 52, things: [['m', 213], ['m', 226], ['m', 239], ['c', 250]] },
-  { x: 208, y: -250, w: 52, things: [['j', 211, '#2F4FA3'], ['j', 223, '#4E9A3B'], ['b', 237, '#2F9FB0'], ['b', 247, '#17191C']] },
+  { x: 208, y: -250, w: 52, things: [['j', 211, '#2F4FA3'], ['j', 223, '#4E9A3B']] },
 ];
 
 // Fireworks behind the blocks, at night only. All share one cycle: a volley, a pause, a smaller one, a long pause.
@@ -121,7 +130,7 @@ const fireworks = [
 });
 ---
 
-<div class="scene" aria-hidden="true">
+<div class="scene" aria-hidden="true" data-day={JSON.stringify(day)}>
   <svg viewBox="-1500 -1155 3000 1200">
     <defs>
       <radialGradient id="room" gradientUnits="userSpaceOnUse" cx="190" cy="-330" r="520">
@@ -154,6 +163,7 @@ const fireworks = [
       <clipPath id="logo-band"><path d="M-20-196h490v108h-490z"></path></clipPath>
       <clipPath id="balcony"><path d="M0 0h84v19h-84z"></path></clipPath>
       <clipPath id="glass"><path d="M68-302h80v120h-80z"></path></clipPath>
+      <clipPath id="hand-glass"><circle r="20"></circle></clipPath>
       <clipPath id="tv"><path d="M-198-306h100v52h-100z"></path></clipPath>
       <clipPath id="porch"><path d="M-372-392h114v356h-114z"></path></clipPath>
 
@@ -371,6 +381,12 @@ const fireworks = [
         <path d="M-132-290h4v7h-4zM-122-270h4v7h-4zM-140-268h4v7h-4z" fill="#C4472F"></path>
         <circle class="ball" cx="-166" cy="-279" r="2.4" fill="#FFF"></circle>
       </g>
+    </g>
+  </svg>
+  {/* What is on TV depends on the hour: src/lib/tv.ts. It lies exactly over the screen drawn above. */}
+  <canvas class="tv" width={TV.w} height={TV.h}></canvas>
+  <svg viewBox="-1500 -1155 3000 1200">
+    <g clip-path="url(#panes)">
       <path d="M-64-130q-4-60 2-108M-62-180q-14-22-18-34M-62-196q12-16 16-32" fill="none" stroke="#4C6B3C" stroke-width="3"></path>
       <path class="leaf" d="M-62-236q-14-14-6-32 14 12 6 32zM-62-228q8-18 24-18-4 18-24 18zM-64-222q-18-2-24-20 20 0 24 20zM-80-210q-16-2-20-16 18-2 20 16zM-46-222q4-12 12-14v22q-8 2-12-8zM-62-196q-16 6-28-6 14-12 28 6zM-60-186q10-12 26-6-8 14-26 6z"></path>
       <path d="M-78-134h30l-4 40h-22z" fill="#C9C4B4"></path>
@@ -393,6 +409,8 @@ const fireworks = [
       <path d="M12-128h190v78H12z" fill="#66402A"></path>
       <path d="M8-136h198v10H8z" fill="#1B1512"></path>
       <path d="M150-104h44M150-78h44" fill="none" stroke="#2A1A12" stroke-width="3"></path>
+      <path d="M54-152h108q-2 16-16 16h-76q-14 0-16-16z" fill="#F1F1EC"></path>
+      <path d="M50-154h116v4h-116z" fill="#D9DEDF"></path>
       <path d="M208-290h52v4h-52zM208-250h52v4h-52z" fill="#5C3521"></path>
       {shelves.map((shelf) => (
         <g>
@@ -431,6 +449,9 @@ const fireworks = [
       <path d="M410-302v3M410-277v3M399-288h-3M424-288h-3" fill="none" stroke="#17191C" stroke-width="2"></path>
       <path class="hour" d="M410-287v-8" transform="rotate(305 410 -288)" stroke="#17191C" stroke-width="3.2"></path>
       <path class="minute" d="M410-286v-13" transform="rotate(60 410 -288)" stroke="#17191C" stroke-width="2"></path>
+
+      <g class="live-mirror" clip-path="url(#glass)"></g>
+      <g class="live-shelf"></g>
 
       {/* in the mirror: Plamen and the child */}
       <g class="people">
@@ -477,13 +498,13 @@ const fireworks = [
       ))}
 
       {/* shadows on the floor: everyone stands on the same line, y = -35 */}
-      <g class="feet">
+      <g class="feet still">
         <ellipse class="people" cx="21" cy="-35" rx="32" ry="4"></ellipse><ellipse cx="108" cy="-34" rx="50" ry="4"></ellipse>
         <ellipse class="people" cx="287" cy="-35" rx="30" ry="4"></ellipse><ellipse cx="368" cy="-35" rx="50" ry="4"></ellipse>
       </g>
 
       {/* the child in the chair, back to us, on a booster seat */}
-      <path d="M66-40h84v7H66zM101-76h14v38h-14z" fill="#2A2D31"></path>
+      <path class="still" d="M66-40h84v7H66zM101-76h14v38h-14z" fill="#2A2D31"></path>
       <g class="people">
       <path d="M72-100q-2-96 26-108h20q28 12 26 108z" fill="#F1F1EC"></path>
       <path d="M80-140v36M94-186v30M122-186v30M136-140v36" stroke="#5BB8AE" stroke-width="4"></path>
@@ -493,10 +514,12 @@ const fireworks = [
       <path d="M92-232q-2-20 16-20t16 20q-1 8-5 9h-22q-4-1-5-9zM104-251q2-8 9-8-4 3-2 8z" fill="#8A5A34"></path>
       <path class="shaggy" d="M89-222q-8-32 19-34 27 2 19 34-5 5-9 0-5 5-10 0-5 5-10 0-4 5-9 0z" fill="#8A5A34"></path>
       </g>
-      <path d="M92-172q0-12 12-12h8q12 0 12 12l4 62H88z" fill="#1B1C20"></path>
-      <path d="M98-166q10-5 20 0l3 44H95z" fill="none" stroke="#3A3D43" stroke-width="2"></path>
-      <path d="M76-112h64v10H76z" fill="#E5A823"></path>
-      <path d="M58-130h16v8H58zM142-130h16v8h-16zM62-124h7v28h-7zM147-124h7v28h-7zM68-102h80q6 0 6 8v14H62v-14q0-8 6-8z" fill="#1B1C20"></path>
+      <g class="still">
+        <path d="M92-172q0-12 12-12h8q12 0 12 12l4 62H88z" fill="#1B1C20"></path>
+        <path d="M98-166q10-5 20 0l3 44H95z" fill="none" stroke="#3A3D43" stroke-width="2"></path>
+        <path d="M76-112h64v10H76z" fill="#E5A823"></path>
+        <path d="M58-130h16v8H58zM142-130h16v8h-16zM62-124h7v28h-7zM147-124h7v28h-7zM68-102h80q6 0 6 8v14H62v-14q0-8 6-8z" fill="#1B1C20"></path>
+      </g>
 
       {/* Plamen, back to us */}
       <g class="plamen people" transform="translate(-22 -10)">
@@ -538,8 +561,10 @@ const fireworks = [
       <path class="mirror" d="M456-304h5v126h-5z"></path>
       <path d="M452-128h18v94h-18z" fill="#66402A"></path>
       <path d="M440-136h30v9h-30z" fill="#1B1512"></path>
-      <path d="M443-152h6v16h-6zM444-157h4v5h-4z" fill="#2F9FB0"></path>
-      <use href="#chair-side" x="318" y="-20"></use>
+      <path d="M416-152h42q-2 16-14 16h-16q-10 0-12-16z" fill="#F1F1EC"></path>
+      <path d="M412-154h48v4h-48z" fill="#D9DEDF"></path>
+      <path d="M456-140v-92q0-13-12-13-12 0-12 9" fill="none" stroke="#7F898F" stroke-width="5" stroke-linecap="round"></path>
+      <use class="still" href="#chair-side" x="318" y="-20"></use>
 
       {/* the bearded client, in profile */}
       <g class="people" transform="translate(0 -12)">
@@ -590,6 +615,8 @@ const fireworks = [
           </g>
         </g>
       </g>
+
+      <g class="live-room"></g>
     </g>
 
     {/* the film: clear glass at the top, two bands, a wide field, clear at the bottom. The logo is tone on tone, as if cut into it. */}
@@ -620,18 +647,20 @@ const fireworks = [
     <path class="step" d="M-376-14h136l8 14h-152z"></path>
     <path class="step-top" d="M-380-20h144v9h-144z"></path>
 
+    {/* whoever is on the way in or out, and the door when it opens */}
+    <g class="live-street"></g>
+
     {/* the canopy */}
     <path class="shadow" d="M-258-392h746v18h-746z"></path>
     <path class="bracket" d="M-216-392h8v18h-8zM-36-392h8v18h-8zM144-392h8v18h-8zM324-392h8v18h-8zM470-392h8v18h-8z"></path>
     <path d="M-552-416h1064v26h-1064z" fill="url(#metal)"></path>
     <path class="edge" d="M-552-416h1064v4h-1064z"></path>
   </svg>
-  {/* What is on TV depends on the hour: src/lib/tv.ts. It lies exactly over the screen drawn above. */}
-  <canvas class="tv" width={TV.w} height={TV.h}></canvas>
 </div>
 
 <style>
-  .feet {
+  .feet,
+  .scene :global(.shade) {
     fill: rgb(0 0 0 / 0.28);
   }
   .scene {
@@ -746,8 +775,9 @@ const fireworks = [
   .ledge { fill: var(--joint); }
   .win { fill: var(--win); }
   .on { fill: var(--win-on); }
-  .christmas { display: none; }
-  :global(html[data-christmas]) .christmas { display: inline; }
+  /* also inside what src/scripts/shop.ts draws */
+  .scene :global(.christmas) { display: none; }
+  :global(html[data-christmas]) .scene :global(.christmas) { display: inline; }
   .fireworks, .sign { display: none; }
   .fireworks { fill: none; stroke-width: 3.4; stroke-linecap: round; }
   .rocket, .burst { opacity: 0; }
